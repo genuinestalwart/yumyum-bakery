@@ -9,9 +9,10 @@ import {
 } from '@nestjs/swagger';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
 import { Auth0ExceptionFilter } from './common/filters/auth0-exception.filter';
+import { ENV } from './config/env';
 
 const bootstrap = async () => {
-	const app = await NestFactory.create(AppModule);
+	const app = await NestFactory.create(AppModule, { rawBody: true });
 	app.enableCors();
 	app.useGlobalFilters(new Auth0ExceptionFilter(), new PrismaExceptionFilter());
 	app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
@@ -19,7 +20,7 @@ const bootstrap = async () => {
 	const config = new DocumentBuilder()
 		.addBearerAuth()
 		.setTitle('YumYum Bakery APIs')
-		.setVersion('v0.6.0')
+		.setVersion('v0.7.0')
 		.build();
 
 	// .../ControllerName/MethodName
@@ -28,7 +29,7 @@ const bootstrap = async () => {
 	};
 
 	const document = () => SwaggerModule.createDocument(app, config, options);
-	const isDev = process.env.NODE_ENV === 'development';
+	const isDev = ENV.NODE_ENV === 'development';
 
 	SwaggerModule.setup('api', app, document, {
 		raw: isDev,
@@ -36,7 +37,7 @@ const bootstrap = async () => {
 		ui: isDev,
 	});
 
-	await app.listen(process.env.PORT ?? 5000);
+	await app.listen(ENV.PORT);
 };
 
 bootstrap();

@@ -1,6 +1,5 @@
-import Auth0 from 'src/auth0/auth0.types';
-import { AUTH0_ROLE_PREFIX } from 'src/auth0/auth0.constants';
-import type { Role } from 'src/common/types/roles.types';
+import { Management as Auth0 } from 'auth0';
+import { ROLE_PREFIX, type Role } from 'src/common/types/roles.types';
 import {
 	ProtectedUserIdentityDto,
 	ProtectedUserResponseDto,
@@ -9,7 +8,7 @@ import { PublicUserResponseDto } from './dto/public-user-response.dto';
 
 const extractRoleFromAppMetadata = (user: Auth0.UserResponseSchema): Role => {
 	const roleInAppMetadata = (user.app_metadata?.role || '') as string;
-	return roleInAppMetadata.slice(AUTH0_ROLE_PREFIX.length) as Role;
+	return roleInAppMetadata.slice(ROLE_PREFIX.length) as Role;
 };
 
 const serializeIdentities = (

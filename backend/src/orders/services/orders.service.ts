@@ -9,17 +9,11 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { OrderStatus, OrderType, PaymentStatus } from 'prisma/generated/enums';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 import { Prisma } from 'prisma/generated/client';
-import {
-	OrderResponseUnion,
-	OrderWithRiderResponseUnion,
-	ProxyCartItem,
-	SORT_BY,
-} from '../orders.types';
+import { SORT_BY } from '../orders.types';
 import { UsersService } from 'src/users/users.service';
 import {
 	firstAndLastStatuses,
 	include,
-	needsToBeDelivered,
 	sanitizeOrderStatuses,
 	serializeOrder,
 } from '../orders.utils';
@@ -28,6 +22,7 @@ import { FindProtectedManyOrdersDto } from '../dto/find-protected-many-orders.dt
 import { toConditionalValue } from 'src/common/utils/conditional.util';
 import { getSortOrder } from 'src/common/utils/sort-order.util';
 import { createLogger } from 'src/common/utils/logger.util';
+import { OrderResponseDto } from '../dto/order-response.dto';
 const { DELIVERY, PICKUP, SUBSCRIPTION, WALK_IN } = OrderType;
 
 @Injectable()
@@ -40,54 +35,43 @@ export class OrdersService {
 	private readonly logger = createLogger(OrdersService.name);
 
 	async create(
-		customerId: string,
 		dto: CreateOrderDto,
-		isCustomer: boolean,
-	): Promise<OrderResponseUnion> {
-		const { orderedItems, orderType, subscriptionId, location } = dto;
+		userId?: string,
+	): Promise<OrderResponseDto> {
+		const { items, ...rest } = await this.sanitizeOrder(dto, userId);
 
-		if (
-			(orderType === SUBSCRIPTION && !subscriptionId) ||
-			(needsToBeDelivered(orderType) && !location) ||
-			(!isCustomer && orderType !== WALK_IN) ||
-			(isCustomer && orderType !== DELIVERY && orderType !== PICKUP)
-		) {
+		if (items.filter((item) => item.quantity > item.inStock).length > 0) {
 			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
 		}
 
-		const sanitizedOrderedItems = await this.sanitizeOrderedItems(
-			customerId,
-			orderedItems,
-			orderType,
-		);
-
 		const order = await this.prismaService.order.create({
 			data: {
-				amount: sanitizedOrderedItems.reduce(
+				amount: items.reduce(
 					(sum, { price, quantity }) => sum.add(price.mul(quantity)),
 					new Prisma.Decimal(0),
 				),
-				customerId: orderType === OrderType.WALK_IN ? undefined : customerId,
-				...(needsToBeDelivered(orderType) && location ? location : {}),
-				orderedItems: { create: sanitizedOrderedItems },
-				orderType,
-				orderStatus: firstAndLastStatuses[orderType][0],
+				...rest,
+				orderedItems: { create: items.map(({ inStock, ...rest }) => rest) },
+				orderType: dto.orderType,
+				orderStatus: firstAndLastStatuses[dto.orderType][0],
+				subscriptionId: dto.subscriptionId,
 			},
 			include,
 		});
 
-		if (orderType === DELIVERY || orderType === PICKUP) {
+		if (dto.orderType === DELIVERY || dto.orderType === PICKUP) {
+			const { customerId } = rest;
 			await this.prismaService.cartItem.deleteMany({ where: { customerId } });
 		}
 
-		return serializeOrder(isCustomer, order);
+		return serializeOrder(!!userId, order);
 	}
 
 	async findProtectedMany(
 		customerId: string,
 		dto: FindProtectedManyOrdersDto,
 		isCustomer: boolean,
-	): Promise<OrderResponseUnion[]> {
+	): Promise<OrderResponseDto[]> {
 		const defaultSortBy = dto.sortBy ? SORT_BY[dto.sortBy] : SORT_BY.CREATED_AT;
 		const max = dto.maxAmount ?? undefined;
 		const min = dto.minAmount ?? undefined;
@@ -125,7 +109,7 @@ export class OrdersService {
 		customerId: string,
 		id: string,
 		isCustomer: boolean,
-	): Promise<OrderResponseUnion> {
+	): Promise<OrderResponseDto> {
 		const order = await this.prismaService.order.findUniqueOrThrow({
 			include,
 			where: { id, customerId: isCustomer ? customerId : undefined },
@@ -134,10 +118,7 @@ export class OrdersService {
 		return serializeOrder(isCustomer, order);
 	}
 
-	async assignRider(
-		id: string,
-		riderId: string,
-	): Promise<OrderWithRiderResponseUnion> {
+	async assignRider(id: string, riderId: string): Promise<OrderResponseDto> {
 		const order = await this.prismaService.order.findUniqueOrThrow({
 			select: { orderStatus: true, orderType: true },
 			where: { id },
@@ -145,9 +126,10 @@ export class OrdersService {
 
 		const { orderStatus, orderType } = order;
 		const { IN_TRANSIT, READY } = OrderStatus;
+		const isValidType = orderType === DELIVERY || orderType === SUBSCRIPTION;
 		const isValidStatus = orderStatus === READY || orderStatus === IN_TRANSIT;
 
-		if (!needsToBeDelivered(orderType) || !isValidStatus) {
+		if (!isValidType || !isValidStatus) {
 			this.logger.warn(`Rider can't be assigned to this order | ID: ${id}`);
 			throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
 		}
@@ -166,58 +148,79 @@ export class OrdersService {
 			where: { id },
 		});
 
-		return serializeOrder(false, updatedOrder) as OrderWithRiderResponseUnion;
+		return serializeOrder(false, updatedOrder);
 	}
 
-	/**
-	 * Creates orderedItems from CUSTOMER's cartItems if the order is DELIVERY or PICKUP type
-	 * Sanitizes the provided proxyCartItems if the order is WALK_IN or SUBSCRIPTION type
-	 */
-	private async sanitizeOrderedItems(
-		customerId: string,
-		orderedItems: CreateOrderedItemDto[] | undefined,
-		orderType: OrderType,
-	) {
-		let cartItems: ProxyCartItem[] = [];
+	private async getCustomerId(subscriptionId: string): Promise<string> {
+		const sub = await this.prismaService.subscription.findUniqueOrThrow({
+			select: { customerId: true },
+			where: { id: subscriptionId! },
+		});
 
-		if (orderType === DELIVERY || orderType === PICKUP) {
-			const items = await this.prismaService.cartItem.findMany({
-				include: { menuItem: { select: { inStock: true, price: true } } },
-				omit: { id: true, customerId: true },
-				where: { customerId },
-			});
+		return sub.customerId;
+	}
 
-			cartItems = items.map((item) => {
-				const { menuItem, ...rest } = item;
-				return { ...menuItem, ...rest };
-			});
-		}
+	private async resolveCartItems(customerId: string) {
+		const cartItems = await this.prismaService.cartItem.findMany({
+			include: { menuItem: { select: { inStock: true, price: true } } },
+			omit: { id: true, customerId: true },
+			where: { customerId },
+		});
 
-		if (orderType === WALK_IN || orderType === SUBSCRIPTION) {
-			if (!orderedItems) {
-				throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
-			}
+		return cartItems.map(({ menuItem, menuItemId, quantity }) => {
+			return { ...menuItem, menuItemId, quantity };
+		});
+	}
 
-			const items = await this.prismaService.menuItem.findMany({
-				select: { id: true, inStock: true, price: true },
-				where: { id: { in: orderedItems.map((item) => item.menuItemId) } },
-			});
+	private async resolveMenuItems(items: CreateOrderedItemDto[]) {
+		const menuItemIds = items.map(({ menuItemId }) => menuItemId);
 
-			cartItems = orderedItems.map((orderedItem) => {
-				const item = items.find(({ id }) => id === orderedItem.menuItemId);
-
-				if (!item) {
-					throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
-				}
-
-				return { inStock: item.inStock, ...orderedItem, price: item.price };
-			});
-		}
-
-		if (cartItems.filter((item) => item.quantity > item.inStock).length > 0) {
+		if (menuItemIds.length > [...new Set(menuItemIds)].length) {
 			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
 		}
 
-		return cartItems.map(({ inStock, ...rest }) => rest);
+		const menuItems = await this.prismaService.menuItem.findMany({
+			select: { id: true, inStock: true, price: true },
+			where: { id: { in: menuItemIds } },
+		});
+
+		if (menuItems.length !== menuItemIds.length) {
+			throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND);
+		}
+
+		const menuItemsMap = new Map(
+			menuItems.map((menuItem) => [menuItem.id, menuItem]),
+		);
+
+		return items.map(({ menuItemId, quantity }) => {
+			const { id, ...rest } = menuItemsMap.get(menuItemId)!;
+			return { ...rest, menuItemId, quantity };
+		});
+	}
+
+	private async sanitizeOrder(dto: CreateOrderDto, userId?: string) {
+		const { location, orderedItems, subscriptionId } = dto;
+		const hasAllFields = !!location && !!orderedItems && !!subscriptionId;
+		const isDelivery = dto.orderType === DELIVERY && !!location;
+		const isPickup = dto.orderType === PICKUP;
+		const isSubscription = dto.orderType === SUBSCRIPTION && hasAllFields;
+		const isWalkIn = dto.orderType === WALK_IN && !!orderedItems;
+
+		if (userId && (isPickup || isDelivery)) {
+			await this.usersService.ensureVerifiedUser(userId);
+			const items = await this.resolveCartItems(userId);
+			return { customerId: userId, items, ...(isDelivery ? location : {}) };
+		}
+
+		if (!userId && (isSubscription || isWalkIn)) {
+			const customerId = isSubscription
+				? await this.getCustomerId(subscriptionId)
+				: undefined;
+
+			const items = await this.resolveMenuItems(orderedItems);
+			return { customerId, items, ...(isSubscription ? location : {}) };
+		}
+
+		throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
 	}
 }

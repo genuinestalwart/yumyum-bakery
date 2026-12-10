@@ -1,14 +1,12 @@
-import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from 'prisma/generated/client';
 import { Injectable, OnModuleInit } from '@nestjs/common';
-const connectionString = process.env.DATABASE_URL!;
-const adapter = new PrismaPg({ connectionString });
+import { ENV } from 'src/config/env';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit {
 	constructor() {
-		super({ adapter });
+		super({ adapter: new PrismaPg({ connectionString: ENV.DATABASE_URL }) });
 	}
 
 	async onModuleInit() {

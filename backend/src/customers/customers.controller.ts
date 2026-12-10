@@ -4,8 +4,6 @@ import {
 	Patch,
 	Param,
 	Delete,
-	HttpCode,
-	HttpStatus,
 	Query,
 	Get,
 } from '@nestjs/common';
@@ -76,7 +74,6 @@ export class CustomersController {
 	@ApiDeleteAndConflict()
 	@ApiOperation({ summary: 'Delete a CUSTOMER' })
 	@Delete('me')
-	@HttpCode(HttpStatus.NO_CONTENT)
 	@RequireRoles(ROLES.CUSTOMER)
 	async delete(@Requester() requester: RequestedBy): Promise<void> {
 		await this.customersService.delete(requester.id);

@@ -46,7 +46,6 @@ export class SubscriptionResponseDto {
 	isApproved: boolean;
 
 	location: LocationResponseDto;
-
 	subscriptionItems: SubscriptionItemResponseDto[];
 
 	@ApiResponseProperty({ format: 'date-time' })

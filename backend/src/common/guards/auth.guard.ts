@@ -5,21 +5,17 @@ import {
 	UnauthorizedException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import type { Role } from '../types/roles.types';
+import { ROLE_PREFIX, type Role } from '../types/roles.types';
 import { auth } from 'express-oauth2-jwt-bearer';
-import {
-	AUTH0_DOMAIN,
-	AUTH0_IDENTIFIER,
-	AUTH0_ROLE_PREFIX,
-} from 'src/auth0/auth0.constants';
 import { ERROR_MESSAGES } from '../constants/errors.constants';
 import { createLogger } from '../utils/logger.util';
+import { ENV } from 'src/config/env';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
 	private checkJWT = auth({
-		audience: AUTH0_IDENTIFIER,
-		issuerBaseURL: `https://${AUTH0_DOMAIN}/`,
+		audience: ENV.AUTH0_IDENTIFIER,
+		issuerBaseURL: `https://${ENV.AUTH0_DOMAIN}/`,
 	});
 
 	private readonly logger = createLogger(AuthGuard.name);
@@ -47,7 +43,7 @@ export class AuthGuard implements CanActivate {
 		}
 
 		const payload = request.auth?.payload;
-		const key = `${AUTH0_IDENTIFIER}/roles`;
+		const key = `${ENV.AUTH0_IDENTIFIER}/roles`;
 		const rolesInToken = payload?.[key] as string[] | undefined;
 		const id = payload?.sub;
 
@@ -57,8 +53,8 @@ export class AuthGuard implements CanActivate {
 		}
 
 		const sanitizedRoles = rolesInToken
-			.filter((role) => role.startsWith(AUTH0_ROLE_PREFIX))
-			.map((role) => role.slice(AUTH0_ROLE_PREFIX.length));
+			.filter((role) => role.startsWith(ROLE_PREFIX))
+			.map((role) => role.slice(ROLE_PREFIX.length));
 
 		request.user = { id, role: sanitizedRoles[0] as Role };
 		return true;

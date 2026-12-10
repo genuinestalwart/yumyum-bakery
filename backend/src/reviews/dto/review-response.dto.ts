@@ -1,7 +1,7 @@
 import { ApiProperty, ApiResponseProperty, OmitType } from '@nestjs/swagger';
 
 export class ReviewResponseDto {
-	@ApiProperty({ type: 'string', nullable: true })
+	@ApiProperty({ nullable: true, type: 'string' })
 	comment: string | null;
 
 	@ApiResponseProperty({ format: 'date-time' })
@@ -13,10 +13,10 @@ export class ReviewResponseDto {
 	@ApiResponseProperty({ format: 'uuid' })
 	id: string;
 
-	@ApiProperty({ type: 'string', nullable: true })
+	@ApiProperty({ nullable: true, type: 'string' })
 	menuItemId: string | null;
 
-	@ApiProperty({ type: 'string', nullable: true })
+	@ApiProperty({ nullable: true, type: 'string' })
 	orderId: string | null;
 
 	@ApiProperty({ maximum: 5, minimum: 1, type: 'integer' })
@@ -32,4 +32,10 @@ export class ReviewOfCustomerResponseDto extends OmitType(ReviewResponseDto, [
 
 export class MenuItemReviewResponseDto extends OmitType(ReviewResponseDto, [
 	'menuItemId',
+] as const) {}
+
+export class OrderReviewResponseDto extends OmitType(ReviewResponseDto, [
+	'customerId',
+	'menuItemId',
+	'orderId',
 ] as const) {}

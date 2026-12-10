@@ -14,6 +14,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
+import { StripeModule } from './stripe/stripe.module';
 import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
@@ -31,6 +32,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 		UsersModule,
 		ReviewsModule,
 		ScheduleModule.forRoot(),
+		StripeModule,
 		SubscriptionsModule,
 	],
 	controllers: [AppController],

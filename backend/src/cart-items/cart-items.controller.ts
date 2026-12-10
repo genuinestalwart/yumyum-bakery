@@ -9,7 +9,6 @@ import {
 	ParseUUIDPipe,
 	Res,
 	HttpStatus,
-	HttpCode,
 } from '@nestjs/common';
 import { CartItemsService } from './cart-items.service';
 import { CreateCartItemDto } from './dto/create-cart-item.dto';
@@ -78,7 +77,6 @@ export class CartItemsController {
 	@ApiDeleteResource()
 	@ApiOperation({ summary: 'Delete a cart item' })
 	@Delete(':id')
-	@HttpCode(HttpStatus.NO_CONTENT)
 	async delete(
 		@Param('id', ParseUUIDPipe) id: string,
 		@Requester() requester: RequestedBy,
@@ -89,7 +87,6 @@ export class CartItemsController {
 	@ApiDeleteResource()
 	@ApiOperation({ summary: 'Bulk delete cart items' })
 	@Delete()
-	@HttpCode(HttpStatus.NO_CONTENT)
 	async bulkDelete(@Requester() requester: RequestedBy): Promise<void> {
 		await this.cartItemsService.bulkDelete(requester.id);
 	}

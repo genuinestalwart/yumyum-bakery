@@ -1,20 +1,16 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ManagementClient } from 'auth0';
-import {
-	AUTH0_CLIENT_ID,
-	AUTH0_CLIENT_SECRET,
-	AUTH0_DOMAIN,
-} from './auth0.constants';
+import { ENV } from 'src/config/env';
 
 @Injectable()
-export class Auth0Service implements OnModuleInit {
-	private management: ManagementClient;
+export class Auth0Service {
+	private readonly management: ManagementClient;
 
-	onModuleInit() {
+	constructor() {
 		this.management = new ManagementClient({
-			clientId: AUTH0_CLIENT_ID,
-			clientSecret: AUTH0_CLIENT_SECRET,
-			domain: AUTH0_DOMAIN,
+			clientId: ENV.AUTH0_CLIENT_ID,
+			clientSecret: ENV.AUTH0_CLIENT_SECRET,
+			domain: ENV.AUTH0_DOMAIN,
 		});
 	}
 

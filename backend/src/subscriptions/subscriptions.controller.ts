@@ -7,8 +7,6 @@ import {
 	Param,
 	Delete,
 	ParseUUIDPipe,
-	HttpCode,
-	HttpStatus,
 	Query,
 } from '@nestjs/common';
 import { SubscriptionsService } from './services/subscriptions.service';
@@ -17,7 +15,6 @@ import { Requester } from 'src/common/decorators/requester.decorator';
 import { type RequestedBy, ROLES } from 'src/common/types/roles.types';
 import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
 import { SubscriptionResponseDto } from './dto/subscription-response.dto';
-import { RequireAuth } from 'src/common/decorators/require-auth.decorator';
 import { FindProtectedManySubscriptionsDto } from './dto/find-protected-many-subscriptions.dto';
 import {
 	ApiDeleteResource,
@@ -52,7 +49,7 @@ export class SubscriptionsController {
 	@ApiFindProtectedManySubscriptionsResource()
 	@ApiOperation({ summary: 'Find many protected subscriptions' })
 	@Get()
-	@RequireAuth()
+	@RequireRoles(ROLES.ADMIN, ROLES.CUSTOMER, ROLES.MANAGER, ROLES.STAFF)
 	async findProtectedMany(
 		@Query() query: FindProtectedManySubscriptionsDto,
 		@Requester() requester: RequestedBy,
@@ -65,7 +62,7 @@ export class SubscriptionsController {
 	@ApiFindProtectedOneSubscriptionResource()
 	@ApiOperation({ summary: 'Find a protected subscription' })
 	@Get(':id')
-	@RequireAuth()
+	@RequireRoles(ROLES.ADMIN, ROLES.CUSTOMER, ROLES.MANAGER, ROLES.STAFF)
 	async findProtectedOne(
 		@Param('id', ParseUUIDPipe) id: string,
 		@Requester() requester: RequestedBy,
@@ -89,7 +86,7 @@ export class SubscriptionsController {
 
 	@ApiOperation({ summary: 'Toggle approval of a subscription' })
 	@ApiUpdateResource({ type: SubscriptionResponseDto })
-	@Patch(':id/toggle-approval')
+	@Patch(':id/approval')
 	@RequireRoles(ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF)
 	async toggleApproval(
 		@Param('id', ParseUUIDPipe) id: string,
@@ -99,7 +96,7 @@ export class SubscriptionsController {
 
 	@ApiOperation({ summary: 'Toggle status of a subscription' })
 	@ApiUpdateResource({ type: SubscriptionResponseDto })
-	@Patch(':id/toggle-status')
+	@Patch(':id/status')
 	@RequireRoles(ROLES.CUSTOMER)
 	async toggleStatus(
 		@Param('id', ParseUUIDPipe) id: string,
@@ -111,7 +108,6 @@ export class SubscriptionsController {
 	@ApiDeleteResource()
 	@ApiOperation({ summary: 'Delete a subscription' })
 	@Delete(':id')
-	@HttpCode(HttpStatus.NO_CONTENT)
 	@RequireRoles(ROLES.CUSTOMER)
 	async delete(
 		@Param('id', ParseUUIDPipe) id: string,

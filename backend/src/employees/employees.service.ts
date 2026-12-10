@@ -6,19 +6,20 @@ import {
 } from '@nestjs/common';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeRoleDto } from './dto/update-employee-role.dto';
-import { ROLES, type Role } from 'src/common/types/roles.types';
+import {
+	ROLES,
+	ROLE_IDS,
+	ROLE_PREFIX,
+	type Role,
+} from 'src/common/types/roles.types';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 import { Auth0Service } from 'src/auth0/auth0.service';
-import {
-	AUTH0_CONNECTION,
-	AUTH0_ROLE_IDS,
-	AUTH0_ROLE_PREFIX,
-} from 'src/auth0/auth0.constants';
 import { UsersService } from 'src/users/users.service';
 import { serializeProtectedUser } from 'src/users/users.utils';
 import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto';
 import { createLogger } from 'src/common/utils/logger.util';
 import { checkIfHigherRole, generatePassword } from './employees.utils';
+import { ENV } from 'src/config/env';
 
 @Injectable()
 export class EmployeesService {
@@ -42,8 +43,8 @@ export class EmployeesService {
 		this.ensureHigherRole(requesterRole, ROLES[dto.role]);
 
 		const employee = await this.auth0Service.users.create({
-			app_metadata: { role: AUTH0_ROLE_PREFIX + dto.role },
-			connection: AUTH0_CONNECTION,
+			app_metadata: { role: ROLE_PREFIX + dto.role },
+			connection: ENV.AUTH0_CONNECTION,
 			email: dto.email,
 			email_verified: false,
 			name: dto.name,
@@ -54,7 +55,7 @@ export class EmployeesService {
 		const id = employee.user_id!;
 
 		try {
-			const roles = [AUTH0_ROLE_IDS[dto.role]];
+			const roles = [ROLE_IDS[dto.role]];
 			await this.auth0Service.users.roles.assign(id, { roles });
 			this.logger.log(`Employee created successfully | ID: ${id}`);
 			return serializeProtectedUser(employee);
@@ -83,17 +84,16 @@ export class EmployeesService {
 			return employee;
 		}
 
-		const oldRoleId = AUTH0_ROLE_IDS[employee.role];
-		const newRoleId = AUTH0_ROLE_IDS[dto.role];
+		const oldRoleId = ROLE_IDS[employee.role];
+		const newRoleId = ROLE_IDS[dto.role];
 		await this.auth0Service.users.roles.delete(id, { roles: [oldRoleId] });
 
 		try {
 			await this.auth0Service.users.roles.assign(id, { roles: [newRoleId] });
 
 			try {
-				await this.auth0Service.users.update(id, {
-					app_metadata: { role: AUTH0_ROLE_PREFIX + dto.role },
-				});
+				const role = ROLE_PREFIX + dto.role;
+				await this.auth0Service.users.update(id, { app_metadata: { role } });
 			} catch (appMetadataError) {
 				await this.auth0Service.users.roles.delete(id, { roles: [newRoleId] });
 				throw appMetadataError;

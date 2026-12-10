@@ -8,8 +8,7 @@ import { Prisma } from 'prisma/generated/client';
 import { OrdersService } from 'src/orders/services/orders.service';
 import { CreateOrderedItemDto } from 'src/orders/dto/create-order.dto';
 import { Cron } from '@nestjs/schedule';
-const timeZone = process.env.TIMEZONE ?? 'Asia/Dhaka';
-const enabled = process.env.SCHEDULE_ORDERS === 'true' ? true : false;
+import { ENV } from 'src/config/env';
 
 @Injectable()
 export class ScheduleService {
@@ -17,6 +16,7 @@ export class ScheduleService {
 		private readonly ordersService: OrdersService,
 		private readonly prismaService: PrismaService,
 	) {}
+
 	private readonly logger = createLogger(ScheduleService.name);
 
 	/**
@@ -26,14 +26,14 @@ export class ScheduleService {
 	 * 3. Schedules orders if any subscriptions found for this slot
 	 */
 	@Cron('0 */30 9-20 * * *', {
-		disabled: !enabled,
+		disabled: !ENV.SCHEDULE_ORDERS,
 		name: 'schedule_orders',
-		timeZone,
+		timeZone: ENV.TIMEZONE,
 		waitForCompletion: true,
 	})
 	async findActiveSubscriptions() {
 		const dayAndTime = new Intl.DateTimeFormat('en-US', {
-			timeZone,
+			timeZone: ENV.TIMEZONE,
 			weekday: 'long',
 			hour: '2-digit',
 			minute: '2-digit',
@@ -122,20 +122,20 @@ export class ScheduleService {
 		orderedItems: CreateOrderedItemDto[],
 		subscription: Prisma.SubscriptionGetPayload<{ include: typeof include }>,
 	) {
-		const { customerId, id, location } = serializeSubscription(subscription);
-		const orderType = OrderType.SUBSCRIPTION;
+		const { id, location } = serializeSubscription(subscription);
 
 		try {
-			const order = await this.ordersService.create(
-				customerId,
-				{ location, orderedItems, orderType, subscriptionId: id },
-				false,
-			);
+			const order = await this.ordersService.create({
+				location,
+				orderedItems,
+				orderType: OrderType.SUBSCRIPTION,
+				subscriptionId: id,
+			});
 
 			this.logger.log(`Subscription order created | ID: ${order.id}`);
 		} catch (error) {
 			this.logger.error(
-				`Failed to create subscription order | Subscription ID: ${id}`,
+				`Failed to create subscription order | ID: ${id}`,
 				error instanceof Prisma.PrismaClientKnownRequestError
 					? error.stack
 					: String(error),
