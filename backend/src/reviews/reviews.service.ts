@@ -1,5 +1,6 @@
 import {
 	BadRequestException,
+	ConflictException,
 	ForbiddenException,
 	Injectable,
 } from '@nestjs/common';
@@ -8,7 +9,6 @@ import { UpdateReviewDto } from './dto/update-review.dto';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { FindPublicManyReviewsDto } from './dto/find-public-many-reviews.dto';
-import { SORT_ORDER } from 'src/common/types/sorting.types';
 import { OrderStatus } from 'prisma/generated/enums';
 import {
 	ReviewOfCustomerResponseDto,
@@ -31,6 +31,10 @@ export class ReviewsService {
 		}
 
 		if (dto.menuItemId) {
+			await this.ensureUniqueReview({
+				customerId_menuItemId: { customerId, menuItemId: dto.menuItemId },
+			});
+
 			const order = await this.prismaService.order.findFirst({
 				where: {
 					customerId,
@@ -45,6 +49,10 @@ export class ReviewsService {
 		}
 
 		if (dto.orderId) {
+			await this.ensureUniqueReview({
+				customerId_orderId: { customerId, orderId: dto.orderId },
+			});
+
 			await this.ensureNotExpired(dto.orderId);
 		}
 
@@ -111,6 +119,16 @@ export class ReviewsService {
 
 		if (Date.now() - order.createdAt.getTime() >= 604800000) {
 			throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
+		}
+	}
+
+	private async ensureUniqueReview(
+		where: Prisma.ReviewWhereUniqueInput,
+	): Promise<void> {
+		const review = await this.prismaService.review.findUnique({ where });
+
+		if (review) {
+			throw new ConflictException(ERROR_MESSAGES.CONFLICT_DUPLICATE);
 		}
 	}
 

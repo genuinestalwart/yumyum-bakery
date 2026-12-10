@@ -16,15 +16,20 @@ import { FindProtectedManySubscriptionsDto } from '../dto/find-protected-many-su
 import { getSortOrder } from 'src/common/utils/sort-order.util';
 import { WEEK_DAYS } from '../subscriptions.types';
 import { UpdateSubscriptionDto } from '../dto/update-subscription.dto';
+import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class SubscriptionsService {
-	constructor(private readonly prismaService: PrismaService) {}
+	constructor(
+		private readonly prismaService: PrismaService,
+		private readonly usersService: UsersService,
+	) {}
 
 	async create(
 		customerId: string,
 		dto: CreateSubscriptionDto,
 	): Promise<SubscriptionResponseDto> {
+		await this.usersService.ensureVerifiedUser(customerId);
 		const { subscriptionItems: items, location } = dto;
 		this.ensureAtLeastOneSlot(items);
 
@@ -97,7 +102,7 @@ export class SubscriptionsService {
 		}
 
 		const subscriptionItems = items
-			? await this.sanitizeSubscriptionItems(customerId, id, items)
+			? await this.resolveSubscriptionItems(customerId, id, items)
 			: undefined;
 
 		return this.updateAndSerialize(
@@ -157,9 +162,9 @@ export class SubscriptionsService {
 		}
 	}
 
-	private async sanitizeSubscriptionItems(
+	private async resolveSubscriptionItems(
 		customerId: string,
-		id: string,
+		subscriptionId: string,
 		newItems: SubscriptionItemDto[],
 	): Promise<Prisma.SubscriptionItemUpdateManyWithoutSubscriptionNestedInput> {
 		const newMenuItemIds = newItems.map(({ menuItemId }) => menuItemId);
@@ -168,7 +173,7 @@ export class SubscriptionsService {
 		const { subscriptionItems: oldItems } =
 			await this.prismaService.subscription.findUniqueOrThrow({
 				select: { subscriptionItems: { select: { menuItemId: true } } },
-				where: { customerId, id },
+				where: { customerId, id: subscriptionId },
 			});
 
 		const itemsToDelete = oldItems
@@ -179,9 +184,7 @@ export class SubscriptionsService {
 			upsert: newItems.map(({ menuItemId, quantity, ...days }) => ({
 				create: { menuItemId, quantity, ...days },
 				update: { menuItemId, quantity, ...days },
-				where: {
-					subscriptionId_menuItemId: { menuItemId, subscriptionId: id },
-				},
+				where: { subscriptionId_menuItemId: { menuItemId, subscriptionId } },
 			})),
 			...(itemsToDelete.length > 0 && {
 				deleteMany: { menuItemId: { in: itemsToDelete } },

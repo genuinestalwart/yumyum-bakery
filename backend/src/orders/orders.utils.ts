@@ -1,10 +1,7 @@
 import { Prisma } from 'prisma/generated/client';
 import { OrderStatus, OrderType } from 'prisma/generated/enums';
-import {
-	QUERY_STATUSES,
-	type QueryStatus,
-	type OrderResponseUnion,
-} from './orders.types';
+import { QUERY_STATUSES, type QueryStatus } from './orders.types';
+import { OrderResponseDto } from './dto/order-response.dto';
 const { DELIVERY, PICKUP, SUBSCRIPTION, WALK_IN } = OrderType;
 
 const {
@@ -23,10 +20,7 @@ const {
 
 export const include = {
 	orderedItems: { omit: { orderId: true } },
-	reviews: {
-		omit: { customerId: true, menuItemId: true, orderId: true },
-		take: 1,
-	},
+	review: { omit: { customerId: true, menuItemId: true, orderId: true } },
 } satisfies Prisma.OrderInclude;
 
 export const firstAndLastStatuses: Record<OrderType, OrderStatus[]> = {
@@ -36,57 +30,39 @@ export const firstAndLastStatuses: Record<OrderType, OrderStatus[]> = {
 	[WALK_IN]: [ACCEPTED, COMPLETED],
 } as const;
 
-export const needsToBeDelivered = (orderType: OrderType): boolean => {
-	return orderType === DELIVERY || orderType === SUBSCRIPTION;
-};
-
-const serializeLocation = (
+export const serializeOrder = (
+	isCustomer: boolean,
 	order: Prisma.OrderGetPayload<{ include: typeof include }>,
-) => {
+): OrderResponseDto => {
 	const {
+		amount,
 		deliveryCity,
 		deliveryLatitude,
 		deliveryLongitude,
 		deliveryPostalCode,
 		deliveryStreet,
-		orderType,
+		orderedItems,
+		verificationCode,
+		...rest
 	} = order;
-	return needsToBeDelivered(orderType)
-		? {
-				deliveryCity: deliveryCity!,
-				deliveryLatitude: deliveryLatitude!,
-				deliveryLongitude: deliveryLongitude!,
-				deliveryPostalCode: deliveryPostalCode!,
-				deliveryStreet: deliveryStreet!,
-			}
-		: undefined;
-};
-
-export const serializeOrder = (
-	isCustomer: boolean,
-	order: Prisma.OrderGetPayload<{ include: typeof include }>,
-): OrderResponseUnion => {
-	const { customerId, riderId, subscriptionId, verificationCode } = order;
 
 	return {
-		amount: order.amount.toFixed(2),
-		createdAt: order.createdAt,
-		...(order.orderType !== WALK_IN && {
-			customerId,
-			review: order.reviews[0] ?? null,
-			verificationCode: isCustomer ? verificationCode : null,
+		...rest,
+		amount: amount.toFixed(2),
+		location:
+			order.orderType === DELIVERY || order.orderType === SUBSCRIPTION
+				? {
+						deliveryCity: deliveryCity!,
+						deliveryLatitude: deliveryLatitude!,
+						deliveryLongitude: deliveryLongitude!,
+						deliveryPostalCode: deliveryPostalCode!,
+						deliveryStreet: deliveryStreet!,
+					}
+				: null,
+		orderedItems: orderedItems.map(({ price, ...others }) => {
+			return { price: price.toFixed(2), ...others };
 		}),
-		location: serializeLocation(order),
-		id: order.id,
-		orderedItems: order.orderedItems.map(({ price, ...rest }) => {
-			return { price: price.toFixed(2), ...rest };
-		}),
-		orderStatus: order.orderStatus,
-		orderType: order.orderType,
-		paymentStatus: order.paymentStatus,
-		...(needsToBeDelivered(order.orderType) && { riderId }),
-		...(order.orderType === SUBSCRIPTION && { subscriptionId }),
-		updatedAt: order.updatedAt,
+		verificationCode: isCustomer ? verificationCode : null,
 	};
 };
 

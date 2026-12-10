@@ -86,11 +86,15 @@ model Order {
   deliveryLatitude   Float?  @map("delivery_latitude") @db.DoublePrecision
   deliveryLongitude  Float?  @map("delivery_longitude") @db.DoublePrecision
 
-  orderStatus      OrderStatus   @map("order_status")
-  riderId          String?       @map("rider_id") @db.VarChar(250) // initially null, will be set when a rider is assigned to the order
-  paymentStatus    PaymentStatus @default(UNPAID) @map("payment_status")
-  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamp()
-  verificationCode String?       @map("verification_code") @db.VarChar(6) // automatically updated
+  // Mutable fields
+  checkoutId       String?        @map("checkout_id") @db.VarChar(250)
+  checkoutUrl      String?        @map("checkout_url") @db.VarChar(2048)
+  orderStatus      OrderStatus    @map("order_status")
+  paymentMethod    PaymentMethod? @map("payment_method")
+  paymentStatus    PaymentStatus  @default(UNPAID) @map("payment_status")
+  riderId          String?        @map("rider_id") @db.VarChar(250)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamp()
+  verificationCode String?        @map("verification_code") @db.VarChar(6)
 
   // Foreign keys
   subscriptionId String? @map("subscription_id") @db.Uuid
@@ -98,7 +102,7 @@ model Order {
   // Front relation fields
   orderedItems OrderedItem[]
   refunds      Refund[]
-  reviews      Review[]
+  review       Review?
 
   // Back relation fields
   subscription Subscription? @relation(fields: [subscriptionId], onDelete: SetNull, references: [id])
@@ -161,7 +165,7 @@ model Review {
 
   // Foreign keys
   menuItemId String? @map("menu_item_id") @db.Uuid
-  orderId    String? @map("orderId") @db.Uuid
+  orderId    String? @unique @map("orderId") @db.Uuid
 
   // Back relation fields
   menuItem MenuItem? @relation(fields: [menuItemId], references: [id])
@@ -224,13 +228,6 @@ model SubscriptionItem {
   @@map("subscription_items")
 }
 
-enum OrderType {
-  DELIVERY     @map("delivery") // will be delivered to the customer by a rider
-  PICKUP       @map("pickup") // will be picked up by the customer
-  WALK_IN      @map("walk_in") // will be handled by the staff, no rider or delivery address needed
-  SUBSCRIPTION @map("subscription") // same as DELIVERY, but will be ordered automatically on a routine basis
-}
-
 enum OrderStatus {
   // Will be set by customer
   PENDING @map("pending") // 1st if DELIVERY or PICKUP type
@@ -248,6 +245,18 @@ enum OrderStatus {
 
   // Special case scenario
   CANCELLED @map("cancelled") // Can be set only during PENDING and ACCEPTED | final status
+}
+
+enum OrderType {
+  DELIVERY     @map("delivery") // will be delivered to the customer by a rider
+  PICKUP       @map("pickup") // will be picked up by the customer
+  WALK_IN      @map("walk_in") // will be handled by the staff, no rider or delivery address needed
+  SUBSCRIPTION @map("subscription") // same as DELIVERY, but will be ordered automatically on a routine basis
+}
+
+enum PaymentMethod {
+  CASH   @map("cash")
+  ONLINE @map("online")
 }
 
 enum PaymentStatus {

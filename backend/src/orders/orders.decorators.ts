@@ -1,86 +1,46 @@
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, HttpCode, HttpStatus } from '@nestjs/common';
 import {
+	ApiConflictResponse,
 	ApiCreatedResponse,
-	ApiExtraModels,
 	ApiOkResponse,
-	ApiResponseNoStatusOptions,
 	ApiUnauthorizedResponse,
-	getSchemaPath,
-	ReferenceObject,
 } from '@nestjs/swagger';
-import { DeliveryOrderResponseDto } from './dto/delivery-order-response.dto';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { PickupOrderResponseDto } from './dto/pickup-order-response.dto';
-import { SubscriptionOrderResponseDto } from './dto/subscription-order-response.dto';
-import { WalkInOrderResponseDto } from './dto/walk-in-order-response.dto';
-import {
-	ApiNotFoundAndOk,
-	ApiUpdateAndConflict,
-} from 'src/common/decorators/swagger.decorators';
-
-const delivery: ReferenceObject = {
-	$ref: getSchemaPath(DeliveryOrderResponseDto),
-};
-
-const pickup: ReferenceObject = { $ref: getSchemaPath(PickupOrderResponseDto) };
-
-const subscription: ReferenceObject = {
-	$ref: getSchemaPath(SubscriptionOrderResponseDto),
-};
-
-const walkIn: ReferenceObject = { $ref: getSchemaPath(WalkInOrderResponseDto) };
-
-const options = {
-	schema: { oneOf: [delivery, pickup, subscription, walkIn] },
-} satisfies ApiResponseNoStatusOptions;
-
-const ApiExtraModelsForOrders = () =>
-	ApiExtraModels(
-		DeliveryOrderResponseDto,
-		PickupOrderResponseDto,
-		SubscriptionOrderResponseDto,
-		WalkInOrderResponseDto,
-	);
+import { ApiNotFoundAndOk } from 'src/common/decorators/swagger.decorators';
+import { OrderResponseDto } from './dto/order-response.dto';
 
 export const ApiCreateOrderResource = () => {
 	return applyDecorators(
-		ApiExtraModelsForOrders(),
-		ApiCreatedResponse(options),
+		ApiCreatedResponse({ type: OrderResponseDto }),
 		ApiUnauthorizedResponse({ description: ERROR_MESSAGES.UNAUTHORIZED }),
 	);
 };
 
 export const ApiFindProtectedManyOrdersResource = () => {
 	return applyDecorators(
-		ApiExtraModelsForOrders(),
-		ApiOkResponse({
-			schema: {
-				items: { oneOf: [delivery, pickup, subscription, walkIn] },
-				type: 'array',
-			},
-		}),
+		ApiOkResponse({ type: [OrderResponseDto] }),
 		ApiUnauthorizedResponse({ description: ERROR_MESSAGES.UNAUTHORIZED }),
+	);
+};
+
+export const ApiHandleStripeWebhookResource = () => {
+	return applyDecorators(
+		ApiConflictResponse({ description: ERROR_MESSAGES.CONFLICT_STATE }),
+		ApiNotFoundAndOk({ description: 'Webhook event received' }),
+		HttpCode(HttpStatus.OK),
 	);
 };
 
 export const ApiFindProtectedOneOrderResource = () => {
 	return applyDecorators(
-		ApiExtraModelsForOrders(),
-		ApiNotFoundAndOk(options),
+		ApiNotFoundAndOk({ type: OrderResponseDto }),
 		ApiUnauthorizedResponse({ description: ERROR_MESSAGES.UNAUTHORIZED }),
 	);
 };
 
-export const ApiUpdateOrderStatusResource = () => {
+export const ApiCheckoutResource = () => {
 	return applyDecorators(
-		ApiExtraModelsForOrders(),
-		ApiUpdateAndConflict(options),
-	);
-};
-
-export const ApiAssignRiderResource = () => {
-	return applyDecorators(
-		ApiExtraModels(DeliveryOrderResponseDto, SubscriptionOrderResponseDto),
-		ApiUpdateAndConflict({ schema: { oneOf: [delivery, subscription] } }),
+		ApiConflictResponse({ description: ERROR_MESSAGES.CONFLICT_STATE }),
+		ApiFindProtectedOneOrderResource(),
 	);
 };

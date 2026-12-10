@@ -6,9 +6,9 @@ import {
 import { Auth0Service } from 'src/auth0/auth0.service';
 import { FindProtectedManyUsersDto } from './dto/find-protected-many-users.dto';
 import { SORT_BY } from './users.types';
-import { AUTH0_CONNECTION, AUTH0_ROLE_PREFIX } from 'src/auth0/auth0.constants';
 import {
 	ROLES,
+	ROLE_PREFIX,
 	type RequestedBy,
 	type Role,
 } from 'src/common/types/roles.types';
@@ -20,6 +20,7 @@ import { serializeProtectedUser, serializePublicUser } from './users.utils';
 import { createLogger } from 'src/common/utils/logger.util';
 import { FindPublicManyUsersDto } from './dto/find-public-many-users.dto';
 import { getSortOrder } from 'src/common/utils/sort-order.util';
+import { ENV } from 'src/config/env';
 
 @Injectable()
 export class UsersService {
@@ -32,7 +33,7 @@ export class UsersService {
 	async findProtectedMany(
 		dto: FindProtectedManyUsersDto,
 	): Promise<ProtectedUserResponseDto[]> {
-		let query = `identities.connection:"${AUTH0_CONNECTION}"`;
+		let query = `identities.connection:"${ENV.AUTH0_CONNECTION}"`;
 		const sortBy = dto.sortBy ? SORT_BY[dto.sortBy] : SORT_BY.NAME;
 
 		if (dto.isBlocked !== undefined) {
@@ -40,7 +41,7 @@ export class UsersService {
 		}
 
 		if (dto.role) {
-			query += ` AND app_metadata.role:"${AUTH0_ROLE_PREFIX + dto.role}"`;
+			query += ` AND app_metadata.role:"${ROLE_PREFIX + dto.role}"`;
 		}
 
 		if (dto.search) {
@@ -72,7 +73,7 @@ export class UsersService {
 			page: dto.page ? dto.page - 1 : 0,
 			per_page: dto.limit ?? 20,
 			primary_order: true,
-			q: `identities.connection:"${AUTH0_CONNECTION}" And (${dto.userIds.map((id) => `user_id:"${id}"`).join(' OR ')})`,
+			q: `identities.connection:"${ENV.AUTH0_CONNECTION}" And (${dto.userIds.map((id) => `user_id:"${id}"`).join(' OR ')})`,
 			search_engine: 'v3',
 			sort: 'name:1',
 		});
@@ -113,6 +114,14 @@ export class UsersService {
 				this.logger.warn(`CUSTOMER is currently banned`);
 				throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 			}
+		}
+	}
+
+	async ensureVerifiedUser(id: string) {
+		const { emailVerified } = await this.findProtectedOne(id);
+
+		if (!emailVerified) {
+			throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 		}
 	}
 }

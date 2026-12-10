@@ -9,19 +9,19 @@ import {
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { Requester } from 'src/common/decorators/requester.decorator';
-import type { RequestedBy } from 'src/common/types/roles.types';
+import { ROLES, type RequestedBy } from 'src/common/types/roles.types';
 import { ApiProtectedUserResource } from './users.decorators';
 import {
 	ApiGlobalErrors,
 	ApiNotFoundAndOk,
 } from 'src/common/decorators/swagger.decorators';
 import { ProtectedUserResponseDto } from './dto/protected-user-response.dto';
-import { RequireAuth } from 'src/common/decorators/require-auth.decorator';
 import { PublicUserResponseDto } from './dto/public-user-response.dto';
 import { UpdateUserProfileDto } from './dto/update-user-profile.dto';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 import { FindPublicManyUsersDto } from './dto/find-public-many-users.dto';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
 
 @ApiGlobalErrors()
 @ApiTags('Users')
@@ -41,7 +41,7 @@ export class UsersController {
 	@ApiProtectedUserResource()
 	@ApiOperation({ summary: 'Find a protected user' })
 	@Get('me')
-	@RequireAuth()
+	@RequireRoles(ROLES.ADMIN, ROLES.CUSTOMER, ROLES.MANAGER, ROLES.STAFF)
 	async findProtectedOne(
 		@Requester() requester: RequestedBy,
 	): Promise<ProtectedUserResponseDto> {
@@ -58,7 +58,7 @@ export class UsersController {
 	@ApiOperation({ summary: "Update a user's profile" })
 	@ApiProtectedUserResource()
 	@Patch('me/profile')
-	@RequireAuth()
+	@RequireRoles(ROLES.ADMIN, ROLES.CUSTOMER, ROLES.MANAGER, ROLES.STAFF)
 	async updateProfile(
 		@Body() body: UpdateUserProfileDto,
 		@Requester() requester: RequestedBy,

@@ -7,8 +7,6 @@ import {
 	Param,
 	Delete,
 	Query,
-	HttpCode,
-	HttpStatus,
 	ParseUUIDPipe,
 } from '@nestjs/common';
 import { ReviewsService } from './reviews.service';
@@ -78,7 +76,6 @@ export class ReviewsController {
 	@ApiDeleteResource()
 	@ApiOperation({ summary: 'Delete a review' })
 	@Delete(':id')
-	@HttpCode(HttpStatus.NO_CONTENT)
 	@RequireRoles(ROLES.CUSTOMER)
 	async delete(
 		@Param('id', ParseUUIDPipe) id: string,
