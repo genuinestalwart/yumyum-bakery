@@ -20,7 +20,7 @@ const bootstrap = async () => {
 	const config = new DocumentBuilder()
 		.addBearerAuth()
 		.setTitle('YumYum Bakery APIs')
-		.setVersion('v0.7.0')
+		.setVersion('v0.8.0')
 		.build();
 
 	// .../ControllerName/MethodName

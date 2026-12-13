@@ -7,6 +7,7 @@ import {
 } from 'prisma/generated/enums';
 import { REGEX_VERIFICATION_CODE } from 'src/common/constants/regex.constants';
 import { LocationResponseDto } from 'src/common/dto/location-response.dto';
+import { OrderRefundResponseDto } from 'src/refunds/dto/refund-response.dto';
 import { OrderReviewResponseDto } from 'src/reviews/dto/review-response.dto';
 
 export class OrderedItemResponseDto {
@@ -58,6 +59,8 @@ export class OrderResponseDto {
 
 	@ApiResponseProperty({ enum: Object.values(PaymentStatus) })
 	paymentStatus: PaymentStatus;
+
+	refunds: OrderRefundResponseDto[];
 
 	@ApiProperty({ nullable: true, type: OrderReviewResponseDto })
 	review: OrderReviewResponseDto | null;

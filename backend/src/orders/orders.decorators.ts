@@ -1,4 +1,4 @@
-import { applyDecorators, HttpCode, HttpStatus } from '@nestjs/common';
+import { applyDecorators } from '@nestjs/common';
 import {
 	ApiConflictResponse,
 	ApiCreatedResponse,
@@ -20,14 +20,6 @@ export const ApiFindProtectedManyOrdersResource = () => {
 	return applyDecorators(
 		ApiOkResponse({ type: [OrderResponseDto] }),
 		ApiUnauthorizedResponse({ description: ERROR_MESSAGES.UNAUTHORIZED }),
-	);
-};
-
-export const ApiHandleStripeWebhookResource = () => {
-	return applyDecorators(
-		ApiConflictResponse({ description: ERROR_MESSAGES.CONFLICT_STATE }),
-		ApiNotFoundAndOk({ description: 'Webhook event received' }),
-		HttpCode(HttpStatus.OK),
 	);
 };
 

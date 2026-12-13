@@ -7,9 +7,6 @@ import {
 	Param,
 	Query,
 	ParseUUIDPipe,
-	Headers,
-	BadRequestException,
-	RawBody,
 } from '@nestjs/common';
 import { OrdersService } from './services/orders.service';
 import { StatusesService } from './services/statuses.service';
@@ -27,7 +24,6 @@ import {
 	ApiCreateOrderResource,
 	ApiFindProtectedManyOrdersResource,
 	ApiFindProtectedOneOrderResource,
-	ApiHandleStripeWebhookResource,
 } from './orders.decorators';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
@@ -35,7 +31,6 @@ import { AssignRiderDto } from './dto/assign-rider.dto';
 import { FinishOrderDto } from './dto/finish-order.dto';
 import { FindProtectedManyOrdersDto } from './dto/find-protected-many-orders.dto';
 import { PaymentService } from './services/payment.service';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 import { OrderResponseDto } from './dto/order-response.dto';
 
 @ApiGlobalErrors()
@@ -74,20 +69,6 @@ export class OrdersController {
 		return this.ordersService.findProtectedMany(id, query, isCustomer);
 	}
 
-	@ApiHandleStripeWebhookResource()
-	@ApiOperation({ summary: 'Stripe webhook to receive event notifications' })
-	@Post('stripe-webhook')
-	async handleWebhook(
-		@RawBody() rawBody?: Buffer,
-		@Headers('stripe-signature') signature?: string,
-	): Promise<void> {
-		if (!rawBody || !signature) {
-			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
-		}
-
-		return this.paymentService.handleWebhook(rawBody, signature);
-	}
-
 	@ApiFindProtectedOneOrderResource()
 	@ApiOperation({ summary: 'Find a protected order' })
 	@Get(':id')
@@ -101,7 +82,7 @@ export class OrdersController {
 	}
 
 	@ApiCheckoutResource()
-	@ApiOperation({ summary: 'Set up a checkout of an order' })
+	@ApiOperation({ summary: 'Create a checkout session of an order' })
 	@Post(':id/checkout')
 	@RequireRoles(ROLES.ADMIN, ROLES.CUSTOMER, ROLES.MANAGER, ROLES.STAFF)
 	async checkout(
@@ -177,14 +158,14 @@ export class OrdersController {
 		return this.statusesService.cancel(customerId, id);
 	}
 
-	@ApiOperation({ summary: 'Reject an order' })
+	@ApiOperation({ summary: 'Mark an order as paid' })
 	@ApiUpdateAndConflict({ type: OrderResponseDto })
-	@Patch(':id/mark-as-paid')
+	@Patch(':id/pay-with-cash')
 	@RequireRoles(ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF)
-	async markAsPaid(
+	async payWithCash(
 		@Param('id', ParseUUIDPipe) id: string,
 	): Promise<OrderResponseDto> {
-		return this.paymentService.markAsPaid(id);
+		return this.paymentService.payWithCash(id);
 	}
 
 	@ApiOperation({ summary: 'Assign rider to an order' })

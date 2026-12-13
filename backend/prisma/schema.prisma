@@ -121,9 +121,6 @@ model OrderedItem {
   menuItemId String @map("menu_item_id") @db.Uuid
   orderId    String @map("orderId") @db.Uuid
 
-  // Front relation fields
-  refunds Refund[]
-
   // Back relation fields
   menuItem MenuItem @relation(fields: [menuItemId], references: [id])
   order    Order    @relation(fields: [orderId], references: [id])
@@ -135,18 +132,20 @@ model OrderedItem {
 
 model Refund {
   // Immutable fields
-  id        String   @id @default(uuid()) @db.Uuid
-  amount    Decimal  @db.Decimal(10, 2)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp()
-  reason    String?  @db.VarChar(500)
+  id          String   @id @default(uuid()) @db.Uuid
+  amount      Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp()
+  reason      String   @db.VarChar(500)
+  referenceId String?  @unique @map("reference_id") @db.VarChar(250)
+
+  // Mutable fields
+  status RefundStatus @default(PENDING)
 
   // Foreign keys
-  orderId       String  @map("order_id") @db.Uuid
-  orderedItemId String? @map("ordered_item_id") @db.Uuid
+  orderId String @map("order_id") @db.Uuid
 
   // Back relation fields
-  order       Order        @relation(fields: [orderId], references: [id])
-  orderedItem OrderedItem? @relation(fields: [orderedItemId], references: [id])
+  order Order @relation(fields: [orderId], references: [id])
 
   // Constraints
   @@map("refunds")
@@ -262,6 +261,12 @@ enum PaymentMethod {
 enum PaymentStatus {
   PAID   @map("paid")
   UNPAID @map("unpaid")
+}
+
+enum RefundStatus {
+  PENDING   @map("pending")
+  SUCCEEDED @map("succeeded")
+  FAILED    @map("failed")
 }
 
 enum ScheduleSlot {
