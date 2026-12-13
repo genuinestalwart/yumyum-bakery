@@ -1,6 +1,6 @@
 {
 	"name": "yumyum-bakery",
-	"version": "0.7.0",
+	"version": "0.8.0",
 	"description": "",
 	"author": "",
 	"private": true,
@@ -18,11 +18,11 @@
 		"format": "prettier \"**/*.{ts,js,vue,json,prisma,md}\" --write"
 	},
 	"devDependencies": {
-		"eslint-config-prettier": "^10.1.8",
+		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-prettier": "^5.5.7",
-		"prettier": "^3.10.1",
+		"prettier": "^3.10.2",
 		"prettier-plugin-prisma": "^5.0.0",
-		"turbo": "^2.11.13"
+		"turbo": "^2.11.14"
 	},
 	"allowScripts": {
 		"@scarf/scarf": true,
