@@ -11,11 +11,12 @@ import { MenuCategoriesModule } from './menu-categories/menu-categories.module';
 import { MenuItemsModule } from './menu-items/menu-items.module';
 import { OrdersModule } from './orders/orders.module';
 import { PrismaModule } from './prisma/prisma.module';
-import { UsersModule } from './users/users.module';
+import { RefundsModule } from './refunds/refunds.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { StripeModule } from './stripe/stripe.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { UsersModule } from './users/users.module';
 
 @Module({
 	imports: [
@@ -30,6 +31,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 		OrdersModule,
 		PrismaModule,
 		UsersModule,
+		RefundsModule,
 		ReviewsModule,
 		ScheduleModule.forRoot(),
 		StripeModule,

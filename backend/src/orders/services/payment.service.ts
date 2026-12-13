@@ -29,7 +29,7 @@ export class PaymentService {
 			const session = await this.stripeService.sessions.retrieve(checkoutId);
 
 			if (session.status === 'complete') {
-				await this.markAsPaidOnline(id);
+				await this.stripeService.markAsPaidOnline(id);
 				this.throwAlreadyPaid(id);
 			} else if (session.status === 'open') {
 				return serializeOrder(isCustomer, order);
@@ -55,40 +55,7 @@ export class PaymentService {
 		return serializeOrder(isCustomer, updatedOrder);
 	}
 
-	async handleWebhook(rawBody: Buffer, signature: string): Promise<void> {
-		const eventId = this.stripeService.getEventId(rawBody, signature);
-		const event = await this.stripeService.events.retrieve(eventId);
-
-		if (
-			event.type === 'v1.checkout.session.completed' ||
-			event.type === 'v1.checkout.session.expired'
-		) {
-			const sessionId = event.related_object.id;
-			const session = await this.stripeService.sessions.retrieve(sessionId);
-			const { client_reference_id: id, status } = session;
-
-			if (id && status) {
-				const order = await this.prismaService.order.findUniqueOrThrow({
-					select: { id: true, paymentStatus: true },
-					where: { id },
-				});
-
-				const isUnpaid = order.paymentStatus === PaymentStatus.UNPAID;
-
-				if (isUnpaid && status === 'complete') {
-					await this.markAsPaidOnline(id);
-					this.logger.log(`Order marked as paid online | ID: ${order.id}`);
-				} else if (isUnpaid && status === 'expired') {
-					await this.prismaService.order.update({
-						data: { checkoutId: null, checkoutUrl: null },
-						where: { id },
-					});
-				}
-			}
-		}
-	}
-
-	async markAsPaid(id: string): Promise<OrderResponseDto> {
+	async payWithCash(id: string): Promise<OrderResponseDto> {
 		const order = await this.prismaService.order.findUniqueOrThrow({
 			select: { checkoutId: true, paymentStatus: true },
 			where: { id },
@@ -115,17 +82,6 @@ export class PaymentService {
 		return serializeOrder(false, updatedOrder);
 	}
 
-	private async markAsPaidOnline(id: string): Promise<void> {
-		await this.prismaService.order.update({
-			data: {
-				checkoutUrl: null,
-				paymentMethod: PaymentMethod.ONLINE,
-				paymentStatus: PaymentStatus.PAID,
-			},
-			where: { id },
-		});
-	}
-
 	private throwAlreadyPaid(id: string): void {
 		this.logger.warn(`Order is already paid | ID: ${id}`);
 		throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
@@ -138,6 +94,7 @@ export class PaymentService {
 					include: { menuItem: { select: { name: true } } },
 					omit: { orderId: true },
 				},
+				refunds: { omit: { orderId: true } },
 				review: { omit: { customerId: true, menuItemId: true, orderId: true } },
 			},
 			where: { id },

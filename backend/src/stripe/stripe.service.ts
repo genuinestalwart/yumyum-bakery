@@ -1,30 +1,97 @@
 import { Injectable } from '@nestjs/common';
 import Stripe from 'stripe';
 import { ENV } from 'src/config/env';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { createLogger } from 'src/common/utils/logger.util';
+import {
+	PaymentMethod,
+	PaymentStatus,
+	RefundStatus,
+} from 'prisma/generated/enums';
 
 @Injectable()
 export class StripeService {
-	constructor() {
+	constructor(private readonly prismaService: PrismaService) {
 		this.stripe = new Stripe(ENV.STRIPE_SECRET_KEY, { typescript: true });
 	}
 
 	private readonly stripe: Stripe;
-
-	get sessions() {
-		return this.stripe.checkout.sessions;
-	}
+	private readonly logger = createLogger(StripeService.name);
 
 	get events() {
 		return this.stripe.v2.core.events;
 	}
 
-	getEventId(payload: Buffer, header: string): string {
-		const { id } = this.stripe.parseEventNotification(
-			payload,
-			header,
-			ENV.STRIPE_WEBHOOK_SECRET,
-		);
+	get refunds() {
+		return this.stripe.refunds;
+	}
 
-		return id;
+	get sessions() {
+		return this.stripe.checkout.sessions;
+	}
+
+	async handleWebhook(payload: Buffer, header: string): Promise<void> {
+		const secret = ENV.STRIPE_WEBHOOK_SECRET;
+		const { id } = this.stripe.parseEventNotification(payload, header, secret);
+		const event = await this.stripe.v2.core.events.retrieve(id);
+
+		if (
+			event.type === 'v1.checkout.session.completed' ||
+			event.type === 'v1.checkout.session.expired'
+		) {
+			const sessionId = event.related_object.id;
+			const session = await this.stripe.checkout.sessions.retrieve(sessionId);
+			const { client_reference_id, status } = session;
+
+			if (client_reference_id && status) {
+				const order = await this.prismaService.order.findUniqueOrThrow({
+					select: { id: true, paymentStatus: true },
+					where: { id: client_reference_id },
+				});
+
+				const isUnpaid = order.paymentStatus === PaymentStatus.UNPAID;
+
+				if (isUnpaid && status === 'complete') {
+					await this.markAsPaidOnline(client_reference_id);
+					this.logger.log(`Order marked as paid online | ID: ${order.id}`);
+				} else if (isUnpaid && status === 'expired') {
+					await this.prismaService.order.update({
+						data: { checkoutId: null, checkoutUrl: null },
+						where: { id: client_reference_id },
+					});
+				}
+			}
+		}
+
+		if (
+			event.type === 'v1.refund.failed' ||
+			event.type === 'v1.refund.updated'
+		) {
+			const refundId = event.related_object.id;
+			const { status } = await this.stripe.refunds.retrieve(refundId);
+
+			if (status === 'succeeded') {
+				await this.prismaService.refund.update({
+					data: { status: RefundStatus.SUCCEEDED },
+					where: { referenceId: refundId },
+				});
+			} else if (status === 'failed' || status === 'canceled') {
+				await this.prismaService.refund.update({
+					data: { status: RefundStatus.FAILED },
+					where: { referenceId: refundId },
+				});
+			}
+		}
+	}
+
+	async markAsPaidOnline(id: string): Promise<void> {
+		await this.prismaService.order.update({
+			data: {
+				checkoutUrl: null,
+				paymentMethod: PaymentMethod.ONLINE,
+				paymentStatus: PaymentStatus.PAID,
+			},
+			where: { id },
+		});
 	}
 }

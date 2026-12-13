@@ -20,6 +20,7 @@ const {
 
 export const include = {
 	orderedItems: { omit: { orderId: true } },
+	refunds: { omit: { orderId: true } },
 	review: { omit: { customerId: true, menuItemId: true, orderId: true } },
 } satisfies Prisma.OrderInclude;
 
@@ -42,6 +43,7 @@ export const serializeOrder = (
 		deliveryPostalCode,
 		deliveryStreet,
 		orderedItems,
+		refunds,
 		verificationCode,
 		...rest
 	} = order;
@@ -61,6 +63,9 @@ export const serializeOrder = (
 				: null,
 		orderedItems: orderedItems.map(({ price, ...others }) => {
 			return { price: price.toFixed(2), ...others };
+		}),
+		refunds: refunds.map(({ amount, ...others }) => {
+			return { amount: amount.toFixed(2), ...others };
 		}),
 		verificationCode: isCustomer ? verificationCode : null,
 	};
