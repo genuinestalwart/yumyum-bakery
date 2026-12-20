@@ -1,7 +1,9 @@
 import {
 	BadRequestException,
+	ConflictException,
 	ForbiddenException,
 	Injectable,
+	NotFoundException,
 } from '@nestjs/common';
 import {
 	CreateSubscriptionDto,
@@ -14,7 +16,6 @@ import { include, serializeSubscription } from '../subscriptions.utils';
 import { Prisma } from 'prisma/generated/client';
 import { FindProtectedManySubscriptionsDto } from '../dto/find-protected-many-subscriptions.dto';
 import { getSortOrder } from 'src/common/utils/sort-order.util';
-import { WEEK_DAYS } from '../subscriptions.types';
 import { UpdateSubscriptionDto } from '../dto/update-subscription.dto';
 import { UsersService } from 'src/users/users.service';
 
@@ -30,11 +31,16 @@ export class SubscriptionsService {
 		dto: CreateSubscriptionDto,
 	): Promise<SubscriptionResponseDto> {
 		await this.usersService.ensureVerifiedUser(customerId);
-		const { subscriptionItems: items, location } = dto;
-		this.ensureAtLeastOneSlot(items);
+		const { subscriptionItems, location, ...rest } = dto;
+		await this.ensureMenuItemsExist(subscriptionItems);
 
 		const subscription = await this.prismaService.subscription.create({
-			data: { customerId, ...location, subscriptionItems: { create: items } },
+			data: {
+				...location,
+				...rest,
+				customerId,
+				subscriptionItems: { create: subscriptionItems },
+			},
 			include,
 		});
 
@@ -45,32 +51,17 @@ export class SubscriptionsService {
 		customerId: string | undefined,
 		dto: FindProtectedManySubscriptionsDto,
 	): Promise<SubscriptionResponseDto[]> {
-		const hasItemFilters = dto.days || dto.menuItems || dto.slots;
-
-		const queryDays = dto.days
-			? dto.days.map((day) => WEEK_DAYS[day])
-			: dto.slots
-				? Object.values(WEEK_DAYS)
-				: [];
-
-		const dayFilters = queryDays.map((day) => ({
-			[day]: dto.slots ? { hasSome: dto.slots } : { isEmpty: false },
-		}));
-
 		const subscriptions = await this.prismaService.subscription.findMany({
 			include,
 			orderBy: { createdAt: getSortOrder(dto.sortOrder) },
 			where: {
 				customerId: customerId ?? dto.customerId,
+				days: dto.days ? { hasSome: dto.days } : undefined,
+				slots: dto.slots ? { hasSome: dto.slots } : undefined,
 				isActive: dto.isActive,
 				isApproved: dto.isApproved,
-				subscriptionItems: hasItemFilters
-					? {
-							some: {
-								...(dto.menuItems && { menuItemId: { in: dto.menuItems } }),
-								...(queryDays.length > 0 && { OR: dayFilters }),
-							},
-						}
+				subscriptionItems: dto.menuItems
+					? { some: { menuItemId: { in: dto.menuItems } } }
 					: undefined,
 			},
 		});
@@ -95,113 +86,116 @@ export class SubscriptionsService {
 		dto: UpdateSubscriptionDto,
 		id: string,
 	): Promise<SubscriptionResponseDto> {
-		const { subscriptionItems: items, location } = dto;
+		const { days, subscriptionItems: items, location, slots } = dto;
 
-		if (!items && !location) {
+		if (!days && !items && !location && !slots) {
 			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
 		}
 
-		const subscriptionItems = items
-			? await this.resolveSubscriptionItems(customerId, id, items)
-			: undefined;
-
-		return this.updateAndSerialize(
-			{
+		const subscription = await this.prismaService.subscription.update({
+			data: {
+				days,
+				slots,
 				isActive: false,
 				isApproved: false,
 				...(location ?? {}),
-				subscriptionItems,
+				subscriptionItems: items
+					? await this.resolveSubscriptionItems(items, id)
+					: undefined,
 			},
-			id,
-		);
+			include,
+			where: { customerId, id },
+		});
+
+		return serializeSubscription(subscription);
 	}
 
 	async toggleApproval(id: string): Promise<SubscriptionResponseDto> {
-		const { isApproved } =
-			await this.prismaService.subscription.findUniqueOrThrow({
-				select: { isApproved: true },
-				where: { id },
-			});
+		const sub = await this.prismaService.subscription.findUniqueOrThrow({
+			include,
+			where: { id },
+		});
 
-		return this.updateAndSerialize(
-			{ isActive: isApproved ? false : undefined, isApproved: !isApproved },
-			id,
-		);
+		const { isApproved, hiddenItemsCount } = serializeSubscription(sub);
+
+		if (!isApproved && hiddenItemsCount > 0) {
+			throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
+		}
+
+		const subscription = await this.prismaService.subscription.update({
+			data: {
+				isActive: isApproved ? false : undefined,
+				isApproved: !isApproved,
+			},
+			include,
+			where: { id },
+		});
+
+		return serializeSubscription(subscription);
 	}
 
 	async toggleStatus(
 		customerId: string,
 		id: string,
 	): Promise<SubscriptionResponseDto> {
-		const { isActive, isApproved } =
-			await this.prismaService.subscription.findUniqueOrThrow({
-				select: { isActive: true, isApproved: true },
-				where: { customerId, id },
-			});
+		const sub = await this.prismaService.subscription.findUniqueOrThrow({
+			include,
+			where: { customerId, id },
+		});
 
-		if (!isActive && !isApproved) {
+		const { hiddenItemsCount } = serializeSubscription(sub);
+
+		if (!sub.isActive && !sub.isApproved) {
 			throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 		}
 
-		return this.updateAndSerialize({ isActive: !isActive }, id);
+		if (!sub.isActive && hiddenItemsCount > 0) {
+			throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
+		}
+
+		const subscription = await this.prismaService.subscription.update({
+			data: { isActive: !sub.isActive },
+			include,
+			where: { customerId, id },
+		});
+
+		return serializeSubscription(subscription);
 	}
 
 	async delete(customerId: string, id: string): Promise<void> {
 		await this.prismaService.subscription.delete({ where: { customerId, id } });
 	}
 
-	private ensureAtLeastOneSlot(items: SubscriptionItemDto[]) {
-		for (const item of items) {
-			const hasAtLeastOneSlot = Object.values(item).some(
-				(value) => Array.isArray(value) && value.length !== 0,
-			);
+	private async ensureMenuItemsExist(items: SubscriptionItemDto[]) {
+		const menuItemIds = items.map(({ menuItemId }) => menuItemId);
 
-			if (!hasAtLeastOneSlot) {
-				throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
-			}
+		if (menuItemIds.length > [...new Set(menuItemIds)].length) {
+			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
+		}
+
+		const menuItems = await this.prismaService.menuItem.findMany({
+			where: { archivedAt: null, id: { in: menuItemIds }, isVisible: true },
+		});
+
+		if (items.length !== menuItems.length) {
+			throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND);
 		}
 	}
 
 	private async resolveSubscriptionItems(
-		customerId: string,
+		items: SubscriptionItemDto[],
 		subscriptionId: string,
-		newItems: SubscriptionItemDto[],
 	): Promise<Prisma.SubscriptionItemUpdateManyWithoutSubscriptionNestedInput> {
-		const newMenuItemIds = newItems.map(({ menuItemId }) => menuItemId);
-		this.ensureAtLeastOneSlot(newItems);
-
-		const { subscriptionItems: oldItems } =
-			await this.prismaService.subscription.findUniqueOrThrow({
-				select: { subscriptionItems: { select: { menuItemId: true } } },
-				where: { customerId, id: subscriptionId },
-			});
-
-		const itemsToDelete = oldItems
-			.filter((item) => !newMenuItemIds.includes(item.menuItemId))
-			.map((item) => item.menuItemId);
+		await this.ensureMenuItemsExist(items);
+		const menuItemIds = items.map(({ menuItemId }) => menuItemId);
 
 		return {
-			upsert: newItems.map(({ menuItemId, quantity, ...days }) => ({
-				create: { menuItemId, quantity, ...days },
-				update: { menuItemId, quantity, ...days },
+			deleteMany: { menuItemId: { notIn: menuItemIds } },
+			upsert: items.map(({ menuItemId, quantity }) => ({
+				create: { menuItemId, quantity },
+				update: { quantity },
 				where: { subscriptionId_menuItemId: { menuItemId, subscriptionId } },
 			})),
-			...(itemsToDelete.length > 0 && {
-				deleteMany: { menuItemId: { in: itemsToDelete } },
-			}),
 		};
-	}
-
-	private async updateAndSerialize(
-		data: Prisma.SubscriptionUpdateInput,
-		id: string,
-	): Promise<SubscriptionResponseDto> {
-		const subscription = await this.prismaService.subscription.update({
-			data,
-			include,
-			where: { id },
-		});
-
-		return serializeSubscription(subscription);
 	}
 }

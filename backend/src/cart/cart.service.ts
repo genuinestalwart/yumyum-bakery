@@ -1,0 +1,102 @@
+import {
+	BadRequestException,
+	ConflictException,
+	Injectable,
+} from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateCartItemDto } from './dto/create-cart-item.dto';
+import { CartResponseDto } from './dto/cart-response.dto';
+import { include, serializeProtectedCart } from './cart.utils';
+import { UpdateCartItemDto } from './dto/update-cart-item.dto';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
+
+@Injectable()
+export class CartService {
+	constructor(private readonly prismaService: PrismaService) {}
+
+	async create(
+		customerId: string,
+		dto: CreateCartItemDto,
+	): Promise<CartResponseDto> {
+		const { menuItemId } = dto;
+
+		const cartItems = await this.prismaService.$transaction(async (tx) => {
+			await tx.menuItem.findUniqueOrThrow({
+				where: { archivedAt: null, id: menuItemId, isVisible: true },
+			});
+
+			await tx.cartItem.upsert({
+				create: { customerId, menuItemId },
+				include,
+				update: { quantity: { increment: 1 } },
+				where: { customerId_menuItemId: { customerId, menuItemId } },
+			});
+
+			return tx.cartItem.findMany({ include, where: { customerId } });
+		});
+
+		return serializeProtectedCart(cartItems);
+	}
+
+	async findProtectedMany(customerId: string): Promise<CartResponseDto> {
+		const cartItems = await this.prismaService.cartItem.findMany({
+			include,
+			where: { customerId },
+		});
+
+		return serializeProtectedCart(cartItems);
+	}
+
+	async update(
+		customerId: string,
+		dto: UpdateCartItemDto,
+		id: string,
+	): Promise<CartResponseDto> {
+		const cartItems = await this.prismaService.$transaction(async (tx) => {
+			const { menuItem } = await tx.cartItem.findUniqueOrThrow({
+				select: {
+					menuItem: {
+						select: { archivedAt: true, inStock: true, isVisible: true },
+					},
+				},
+				where: { customerId, id },
+			});
+
+			if (menuItem.archivedAt !== null || !menuItem.isVisible) {
+				throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
+			}
+
+			if (dto.quantity > menuItem.inStock) {
+				throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
+			}
+
+			if (dto.quantity < 1) {
+				await tx.cartItem.delete({ where: { customerId, id } });
+			} else {
+				await tx.cartItem.update({
+					data: { quantity: dto.quantity },
+					include,
+					where: { customerId, id },
+				});
+			}
+
+			return tx.cartItem.findMany({ include, where: { customerId } });
+		});
+
+		return serializeProtectedCart(cartItems);
+	}
+
+	async purge(customerId: string): Promise<void> {
+		await this.prismaService.cartItem.deleteMany({ where: { customerId } });
+	}
+
+	async delete(customerId: string, id: string): Promise<void> {
+		await this.prismaService.cartItem.delete({
+			where: {
+				customerId,
+				id,
+				menuItem: { archivedAt: null, isVisible: true },
+			},
+		});
+	}
+}

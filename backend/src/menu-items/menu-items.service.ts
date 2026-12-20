@@ -10,7 +10,6 @@ import { PublicMenuItemResponseDto } from './dto/public-menu-item.response.dto';
 import { FindProtectedManyMenuItemsDto } from './dto/find-protected-many-menu-items.dto';
 import { FindPublicManyMenuItemsDto } from './dto/find-public-many-menu-items.dto';
 import { SORT_BY } from './menu-items.types';
-import { SORT_ORDER } from 'src/common/types/sorting.types';
 import { createLogger } from 'src/common/utils/logger.util';
 import {
 	getMenuItemsWhere,

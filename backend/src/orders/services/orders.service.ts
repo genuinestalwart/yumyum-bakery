@@ -154,7 +154,7 @@ export class OrdersService {
 	private async getCustomerId(subscriptionId: string): Promise<string> {
 		const sub = await this.prismaService.subscription.findUniqueOrThrow({
 			select: { customerId: true },
-			where: { id: subscriptionId! },
+			where: { id: subscriptionId },
 		});
 
 		return sub.customerId;
@@ -164,8 +164,12 @@ export class OrdersService {
 		const cartItems = await this.prismaService.cartItem.findMany({
 			include: { menuItem: { select: { inStock: true, price: true } } },
 			omit: { id: true, customerId: true },
-			where: { customerId },
+			where: { customerId, menuItem: { archivedAt: null, isVisible: true } },
 		});
+
+		if (cartItems.length === 0) {
+			throw new NotFoundException(ERROR_MESSAGES.NOT_FOUND);
+		}
 
 		return cartItems.map(({ menuItem, menuItemId, quantity }) => {
 			return { ...menuItem, menuItemId, quantity };
@@ -181,7 +185,7 @@ export class OrdersService {
 
 		const menuItems = await this.prismaService.menuItem.findMany({
 			select: { id: true, inStock: true, price: true },
-			where: { id: { in: menuItemIds } },
+			where: { archivedAt: null, id: { in: menuItemIds }, isVisible: true },
 		});
 
 		if (menuItems.length !== menuItemIds.length) {
@@ -206,7 +210,7 @@ export class OrdersService {
 		const isSubscription = dto.orderType === SUBSCRIPTION && hasAllFields;
 		const isWalkIn = dto.orderType === WALK_IN && !!orderedItems;
 
-		if (userId && (isPickup || isDelivery)) {
+		if (userId && (isDelivery || isPickup)) {
 			await this.usersService.ensureVerifiedUser(userId);
 			const items = await this.resolveCartItems(userId);
 			return { customerId: userId, items, ...(isDelivery ? location : {}) };
@@ -218,7 +222,7 @@ export class OrdersService {
 				: undefined;
 
 			const items = await this.resolveMenuItems(orderedItems);
-			return { customerId, items, ...(isSubscription ? location : {}) };
+			return { ...(isSubscription ? location : {}), customerId, items };
 		}
 
 		throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);

@@ -1,6 +1,4 @@
 import { applyDecorators } from '@nestjs/common';
-import { ArrayNotEmpty, IsArray, IsEnum, IsOptional } from 'class-validator';
-import { ScheduleSlot } from 'prisma/generated/enums';
 import { SubscriptionResponseDto } from './dto/subscription-response.dto';
 import {
 	ApiCreateResource,
@@ -9,15 +7,6 @@ import {
 import { ROLES } from 'src/common/types/roles.types';
 import { ApiOkResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-
-export const IsArrayOfScheduleSlots = () => {
-	return applyDecorators(
-		IsOptional(),
-		IsArray(),
-		ArrayNotEmpty(),
-		IsEnum(ScheduleSlot, { each: true }),
-	);
-};
 
 export const ApiCreateSubscriptionResource = () =>
 	ApiCreateResource({

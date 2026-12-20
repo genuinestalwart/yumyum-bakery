@@ -113,6 +113,6 @@ export class SubscriptionsController {
 		@Param('id', ParseUUIDPipe) id: string,
 		@Requester() requester: RequestedBy,
 	): Promise<void> {
-		return this.subscriptionsService.delete(requester.id, id);
+		await this.subscriptionsService.delete(requester.id, id);
 	}
 }

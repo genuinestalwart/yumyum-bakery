@@ -9,14 +9,13 @@ import {
 	IsString,
 	IsUUID,
 } from 'class-validator';
-import { ScheduleSlot } from 'prisma/generated/enums';
+import { ScheduleDay, ScheduleSlot } from 'prisma/generated/enums';
 import {
 	QueryToArray,
 	QueryToBoolean,
 	ToTrimmed,
 	ToTrimmedLowerCase,
 } from 'src/common/decorators/transform.decorators';
-import { WEEK_DAYS, type WeekDay } from '../subscriptions.types';
 import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types';
 
 export class FindProtectedManySubscriptionsDto {
@@ -30,8 +29,8 @@ export class FindProtectedManySubscriptionsDto {
 	@IsOptional()
 	@IsArray()
 	@ArrayNotEmpty()
-	@IsIn(Object.keys(WEEK_DAYS), { each: true })
-	days?: WeekDay[];
+	@IsEnum(ScheduleDay, { each: true })
+	days?: ScheduleDay[];
 
 	@QueryToBoolean()
 	@IsOptional()
