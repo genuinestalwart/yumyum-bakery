@@ -166,6 +166,16 @@ export class SubscriptionsService {
 		await this.prismaService.subscription.delete({ where: { customerId, id } });
 	}
 
+	async prune(customerId: string, subscriptionId: string): Promise<void> {
+		await this.prismaService.subscriptionItem.deleteMany({
+			where: {
+				menuItem: { isVisible: false },
+				subscription: { customerId },
+				subscriptionId,
+			},
+		});
+	}
+
 	private async ensureMenuItemsExist(items: SubscriptionItemDto[]) {
 		const menuItemIds = items.map(({ menuItemId }) => menuItemId);
 

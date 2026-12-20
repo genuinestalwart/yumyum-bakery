@@ -69,6 +69,13 @@ export class CartController {
 		await this.cartService.purge(requester.id);
 	}
 
+	@ApiPurgeResource()
+	@ApiOperation({ summary: 'Prune hidden cart items' })
+	@Delete('prune')
+	async prune(@Requester() requester: RequestedBy): Promise<void> {
+		await this.cartService.prune(requester.id);
+	}
+
 	@ApiDeleteResource()
 	@ApiOperation({ summary: 'Delete a cart item' })
 	@Delete(':id')

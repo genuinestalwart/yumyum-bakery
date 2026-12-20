@@ -90,6 +90,12 @@ export class CartService {
 		await this.prismaService.cartItem.deleteMany({ where: { customerId } });
 	}
 
+	async prune(customerId: string): Promise<void> {
+		await this.prismaService.cartItem.deleteMany({
+			where: { customerId, menuItem: { isVisible: false } },
+		});
+	}
+
 	async delete(customerId: string, id: string): Promise<void> {
 		await this.prismaService.cartItem.delete({
 			where: {
