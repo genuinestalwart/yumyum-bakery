@@ -162,6 +162,10 @@ export class SubscriptionsService {
 		return serializeSubscription(subscription);
 	}
 
+	async purge(customerId: string): Promise<void> {
+		await this.prismaService.subscription.deleteMany({ where: { customerId } });
+	}
+
 	async delete(customerId: string, id: string): Promise<void> {
 		await this.prismaService.subscription.delete({ where: { customerId, id } });
 	}

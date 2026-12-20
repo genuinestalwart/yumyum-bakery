@@ -63,7 +63,7 @@ export class CartController {
 	}
 
 	@ApiPurgeResource()
-	@ApiOperation({ summary: 'Purge multiple cart items' })
+	@ApiOperation({ summary: 'Purge all cart items' })
 	@Delete()
 	async purge(@Requester() requester: RequestedBy): Promise<void> {
 		await this.cartService.purge(requester.id);

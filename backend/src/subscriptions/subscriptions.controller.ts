@@ -106,6 +106,14 @@ export class SubscriptionsController {
 		return this.subscriptionsService.toggleStatus(requester.id, id);
 	}
 
+	@ApiPurgeResource()
+	@ApiOperation({ summary: 'Purge all subscriptions' })
+	@Delete()
+	@RequireRoles(ROLES.CUSTOMER)
+	async purge(@Requester() requester: RequestedBy): Promise<void> {
+		await this.subscriptionsService.purge(requester.id);
+	}
+
 	@ApiDeleteResource()
 	@ApiOperation({ summary: 'Delete a subscription' })
 	@Delete(':id')

@@ -20,6 +20,7 @@ import {
 	ApiDeleteResource,
 	ApiGlobalErrors,
 	ApiNotFoundAndOk,
+	ApiPurgeResource,
 	ApiUpdateResource,
 } from 'src/common/decorators/swagger.decorators';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -71,6 +72,14 @@ export class ReviewsController {
 		@Requester() requester: RequestedBy,
 	): Promise<ReviewResponseDto> {
 		return this.reviewsService.update(requester.id, body, id);
+	}
+
+	@ApiPurgeResource()
+	@ApiOperation({ summary: 'Purge all reviews' })
+	@Delete()
+	@RequireRoles(ROLES.CUSTOMER)
+	async purge(@Requester() requester: RequestedBy): Promise<void> {
+		await this.reviewsService.purge(requester.id);
 	}
 
 	@ApiDeleteResource()

@@ -107,6 +107,10 @@ export class ReviewsService {
 		});
 	}
 
+	async purge(customerId: string): Promise<void> {
+		await this.prismaService.review.deleteMany({ where: { customerId } });
+	}
+
 	async delete(customerId: string, id: string): Promise<void> {
 		await this.prismaService.review.delete({ where: { customerId, id } });
 	}
