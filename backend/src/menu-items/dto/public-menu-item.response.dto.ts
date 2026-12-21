@@ -7,6 +7,15 @@ export class PublicMenuItemResponseDto {
 	@ApiResponseProperty({ type: 'string' })
 	description: string;
 
+	@ApiProperty({ format: 'date-time', nullable: true })
+	discountFrom: Date | null;
+
+	@ApiProperty({ maximum: 100, minimum: 0, type: 'integer' })
+	discountRate: number;
+
+	@ApiProperty({ format: 'date-time', nullable: true })
+	discountUntil: Date | null;
+
 	@ApiResponseProperty({ format: 'uuid' })
 	id: string;
 

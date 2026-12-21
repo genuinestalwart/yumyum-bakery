@@ -50,8 +50,8 @@ model MenuItem {
 
   // Mutable fields
   description    String    @db.VarChar(500)
-  discountRate   Int       @default(0) @map("discount_rate") @db.Integer
   discountFrom   DateTime? @map("discount_from") @db.Timestamp()
+  discountRate   Int       @default(0) @map("discount_rate") @db.Integer
   discountUntil  DateTime? @map("discount_until") @db.Timestamp()
   image          String    @db.VarChar(2048)
   inStock        Int       @default(0) @map("in_stock") @db.Integer

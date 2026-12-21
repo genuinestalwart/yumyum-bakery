@@ -112,7 +112,7 @@ export class PaymentService {
 			price_data: {
 				currency: 'bdt',
 				product_data: { name: item.menuItem.name },
-				unit_amount: item.price.mul(100).toNumber(),
+				unit_amount: item.price.times(100).toNumber(),
 			},
 			quantity: item.quantity,
 		}));
