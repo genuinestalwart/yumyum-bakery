@@ -12,9 +12,11 @@ import { Prisma } from 'prisma/generated/client';
 import { SORT_BY } from '../orders.types';
 import { UsersService } from 'src/users/users.service';
 import {
+	calculatePrice,
 	firstAndLastStatuses,
 	include,
 	sanitizeOrderStatuses,
+	select,
 	serializeOrder,
 } from '../orders.utils';
 import { ROLES } from 'src/common/types/roles.types';
@@ -47,11 +49,22 @@ export class OrdersService {
 		const order = await this.prismaService.order.create({
 			data: {
 				amount: items.reduce(
-					(sum, { price, quantity }) => sum.add(price.mul(quantity)),
+					(sum, { price, quantity }) => sum.plus(price.times(quantity)),
 					new Prisma.Decimal(0),
 				),
 				...rest,
-				orderedItems: { create: items.map(({ inStock, ...rest }) => rest) },
+				orderedItems: {
+					create: items.map((item) => ({
+						menuItemId: item.menuItemId,
+						price: calculatePrice(
+							item.discountFrom,
+							item.discountRate,
+							item.discountUntil,
+							item.price,
+						),
+						quantity: item.quantity,
+					})),
+				},
 				orderType: dto.orderType,
 				orderStatus: firstAndLastStatuses[dto.orderType][0],
 				subscriptionId: dto.subscriptionId,
@@ -162,8 +175,8 @@ export class OrdersService {
 
 	private async resolveCartItems(customerId: string) {
 		const cartItems = await this.prismaService.cartItem.findMany({
-			include: { menuItem: { select: { inStock: true, price: true } } },
-			omit: { id: true, customerId: true },
+			include: { menuItem: { select } },
+			omit: { customerId: true },
 			where: { customerId, menuItem: { archivedAt: null, isVisible: true } },
 		});
 
@@ -184,7 +197,7 @@ export class OrdersService {
 		}
 
 		const menuItems = await this.prismaService.menuItem.findMany({
-			select: { id: true, inStock: true, price: true },
+			select,
 			where: { archivedAt: null, id: { in: menuItemIds }, isVisible: true },
 		});
 
@@ -197,8 +210,7 @@ export class OrdersService {
 		);
 
 		return items.map(({ menuItemId, quantity }) => {
-			const { id, ...rest } = menuItemsMap.get(menuItemId)!;
-			return { ...rest, menuItemId, quantity };
+			return { ...menuItemsMap.get(menuItemId)!, menuItemId, quantity };
 		});
 	}
 

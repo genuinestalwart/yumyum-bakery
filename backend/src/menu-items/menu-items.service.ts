@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+	BadRequestException,
+	ConflictException,
+	Injectable,
+} from '@nestjs/common';
 import { CreateMenuItemDto } from './dto/create-menu-item.dto';
 import { UpdateMenuItemDto } from './dto/update-menu-item.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -21,6 +25,7 @@ import {
 } from './menu-items.utils';
 import { toConditionalValue } from 'src/common/utils/conditional.util';
 import { getSortOrder } from 'src/common/utils/sort-order.util';
+import { ApplyDiscountDto } from './dto/apply-discount.dto';
 
 @Injectable()
 export class MenuItemsService {
@@ -125,6 +130,24 @@ export class MenuItemsService {
 		} satisfies Prisma.MenuItemUpdateInput;
 
 		return this.updateAndSerialize(data, id);
+	}
+
+	async applyDiscount(
+		dto: ApplyDiscountDto,
+		id: string,
+	): Promise<ProtectedMenuItemResponseDto> {
+		if (dto.until && dto.until.getTime() <= dto.from.getTime() + 600000) {
+			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
+		}
+
+		return this.updateAndSerialize(
+			{
+				discountFrom: dto.from,
+				discountRate: dto.rate,
+				discountUntil: dto.until,
+			},
+			id,
+		);
 	}
 
 	async archive(id: string): Promise<ProtectedMenuItemResponseDto> {

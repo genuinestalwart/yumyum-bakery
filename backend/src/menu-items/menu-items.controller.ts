@@ -31,6 +31,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ReviewsService } from 'src/reviews/reviews.service';
 import { FindPublicManyReviewsDto } from 'src/reviews/dto/find-public-many-reviews.dto';
 import { MenuItemReviewResponseDto } from 'src/reviews/dto/review-response.dto';
+import { ApplyDiscountDto } from './dto/apply-discount.dto';
 
 @ApiGlobalErrors()
 @ApiTags('Menu Items')
@@ -113,6 +114,17 @@ export class MenuItemsController {
 		@Param('id', ParseUUIDPipe) id: string,
 	): Promise<ProtectedMenuItemResponseDto> {
 		return this.menuItemsService.toggleVisibility(id);
+	}
+
+	@ApiUpdateAndConflict({ type: ProtectedMenuItemResponseDto })
+	@ApiOperation({ summary: 'Apply discount to a menu item' })
+	@Patch(':id/discount')
+	@RequireRoles(ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF)
+	async applyDiscount(
+		@Body() body: ApplyDiscountDto,
+		@Param('id', ParseUUIDPipe) id: string,
+	): Promise<ProtectedMenuItemResponseDto> {
+		return this.menuItemsService.applyDiscount(body, id);
 	}
 
 	@ApiUpdateAndConflict({ type: ProtectedMenuItemResponseDto })
