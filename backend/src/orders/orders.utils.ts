@@ -24,6 +24,15 @@ export const include = {
 	review: { omit: { customerId: true, menuItemId: true, orderId: true } },
 } satisfies Prisma.OrderInclude;
 
+export const select = {
+	discountFrom: true,
+	discountRate: true,
+	discountUntil: true,
+	id: true,
+	inStock: true,
+	price: true,
+} satisfies Prisma.MenuItemSelect;
+
 export const firstAndLastStatuses: Record<OrderType, OrderStatus[]> = {
 	[DELIVERY]: [PENDING, DELIVERED],
 	[PICKUP]: [PENDING, PICKED_UP],
@@ -84,6 +93,23 @@ export const getStatusCycles = (isCustomer: boolean) => {
 		[SUBSCRIPTION]: [...forAllTypes, ...forCustomer, ...forRider],
 		[WALK_IN]: [...completed, ...forAllTypes],
 	};
+};
+
+export const calculatePrice = (
+	discountFrom: Date | null,
+	discountRate: number,
+	discountUntil: Date | null,
+	price: Prisma.Decimal,
+) => {
+	const now = Date.now();
+	const from = discountFrom ? discountFrom.getTime() : now + 300000;
+	const until = discountUntil ? discountUntil.getTime() : now + 600000;
+
+	if (from < now && now < until) {
+		return price.minus(price.times(discountRate).dividedBy(100));
+	}
+
+	return price;
 };
 
 export const sanitizeOrderStatuses = (

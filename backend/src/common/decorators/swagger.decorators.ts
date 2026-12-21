@@ -75,12 +75,18 @@ export const ApiUpdateAndConflict = (options?: ApiResponseNoStatusOptions) => {
 	);
 };
 
-export const ApiDeleteResource = () => {
+export const ApiPurgeResource = () => {
 	return applyDecorators(
 		ApiForbiddenAndUnauthorized(),
-		ApiNotFoundResponse({ description: ERROR_MESSAGES.NOT_FOUND }),
 		ApiNoContentResponse({ description: 'Resource deleted.' }),
 		HttpCode(HttpStatus.NO_CONTENT),
+	);
+};
+
+export const ApiDeleteResource = () => {
+	return applyDecorators(
+		ApiPurgeResource(),
+		ApiNotFoundResponse({ description: ERROR_MESSAGES.NOT_FOUND }),
 	);
 };
 

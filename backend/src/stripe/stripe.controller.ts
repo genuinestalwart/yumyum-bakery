@@ -28,6 +28,6 @@ export class StripeController {
 			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
 		}
 
-		return this.stripeService.handleWebhook(rawBody, signature);
+		await this.stripeService.handleWebhook(rawBody, signature);
 	}
 }

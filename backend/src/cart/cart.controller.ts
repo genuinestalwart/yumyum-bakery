@@ -7,71 +7,73 @@ import {
 	Param,
 	Delete,
 	ParseUUIDPipe,
-	Res,
-	HttpStatus,
 } from '@nestjs/common';
-import { CartItemsService } from './cart-items.service';
+import { CartService } from './cart.service';
 import { CreateCartItemDto } from './dto/create-cart-item.dto';
 import { UpdateCartItemDto } from './dto/update-cart-item.dto';
 import {
+	ApiPurgeResource,
 	ApiDeleteResource,
 	ApiGlobalErrors,
 	ApiProtectedManyResource,
+	ApiUpdateAndConflict,
 } from 'src/common/decorators/swagger.decorators';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Requester } from 'src/common/decorators/requester.decorator';
 import { ROLES, type RequestedBy } from 'src/common/types/roles.types';
 import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { CartItemResponseDto } from './dto/cart-item-response.dto';
-import type { Response } from 'express';
-import {
-	ApiCreateCartItemResource,
-	ApiUpdateCartItemResource,
-} from './cart-items.decorators';
+import { CartResponseDto } from './dto/cart-response.dto';
+import { ApiCreateCartResource } from './cart.decorators';
 
 @ApiGlobalErrors()
-@ApiTags('Cart Items')
+@ApiTags('Cart')
 @Controller('cart')
 @RequireRoles(ROLES.CUSTOMER)
-export class CartItemsController {
-	constructor(private readonly cartItemsService: CartItemsService) {}
+export class CartController {
+	constructor(private readonly cartService: CartService) {}
 
-	@ApiCreateCartItemResource()
+	@ApiCreateCartResource()
 	@ApiOperation({ summary: 'Create a new cart item' })
 	@Post()
 	async create(
 		@Body() body: CreateCartItemDto,
 		@Requester() requester: RequestedBy,
-	): Promise<CartItemResponseDto> {
-		return this.cartItemsService.create(requester.id, body);
+	): Promise<CartResponseDto> {
+		return this.cartService.create(requester.id, body);
 	}
 
-	@ApiProtectedManyResource({ type: [CartItemResponseDto] })
+	@ApiProtectedManyResource({ type: CartResponseDto })
 	@ApiOperation({ summary: 'Find many protected cart items' })
 	@Get()
 	async findProtectedMany(
 		@Requester() requester: RequestedBy,
-	): Promise<CartItemResponseDto[]> {
-		return this.cartItemsService.findProtectedMany(requester.id);
+	): Promise<CartResponseDto> {
+		return this.cartService.findProtectedMany(requester.id);
 	}
 
 	@ApiOperation({ summary: 'Update a cart item' })
-	@ApiUpdateCartItemResource()
+	@ApiUpdateAndConflict({ type: CartResponseDto })
 	@Patch(':id')
 	async update(
 		@Body() body: UpdateCartItemDto,
 		@Param('id', ParseUUIDPipe) id: string,
 		@Requester() requester: RequestedBy,
-		@Res({ passthrough: true }) response: Response,
-	): Promise<CartItemResponseDto | void> {
-		const cartItem = await this.cartItemsService.update(requester.id, body, id);
+	): Promise<CartResponseDto> {
+		return this.cartService.update(requester.id, body, id);
+	}
 
-		if (!cartItem) {
-			response.status(HttpStatus.NO_CONTENT);
-			return;
-		}
+	@ApiPurgeResource()
+	@ApiOperation({ summary: 'Purge all cart items' })
+	@Delete()
+	async purge(@Requester() requester: RequestedBy): Promise<void> {
+		await this.cartService.purge(requester.id);
+	}
 
-		return cartItem;
+	@ApiPurgeResource()
+	@ApiOperation({ summary: 'Prune hidden cart items' })
+	@Delete('prune')
+	async prune(@Requester() requester: RequestedBy): Promise<void> {
+		await this.cartService.prune(requester.id);
 	}
 
 	@ApiDeleteResource()
@@ -81,13 +83,6 @@ export class CartItemsController {
 		@Param('id', ParseUUIDPipe) id: string,
 		@Requester() requester: RequestedBy,
 	): Promise<void> {
-		await this.cartItemsService.delete(requester.id, id);
-	}
-
-	@ApiDeleteResource()
-	@ApiOperation({ summary: 'Bulk delete cart items' })
-	@Delete()
-	async bulkDelete(@Requester() requester: RequestedBy): Promise<void> {
-		await this.cartItemsService.bulkDelete(requester.id);
+		await this.cartService.delete(requester.id, id);
 	}
 }

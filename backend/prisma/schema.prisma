@@ -49,16 +49,19 @@ model MenuItem {
   publishedAt DateTime? @map("published_at") @db.Timestamp() // initially null, will be set when `isVisible` is set to true for the first time
 
   // Mutable fields
-  description    String   @db.VarChar(500)
-  image          String   @db.VarChar(2048)
-  inStock        Int      @default(0) @map("in_stock") @db.Integer
-  isPreOrderOnly Boolean  @map("is_pre_order_only") @db.Boolean
-  isVisible      Boolean  @default(false) @map("is_visible") @db.Boolean
-  name           String   @db.VarChar(50)
-  orderCount     Int      @default(0) @map("order_count") @db.Integer // automatically updated
-  prepTime       Int      @map("prep_time") @db.Integer
-  price          Decimal  @db.Decimal(10, 2)
-  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamp()
+  description    String    @db.VarChar(500)
+  discountFrom   DateTime? @map("discount_from") @db.Timestamp()
+  discountRate   Int       @default(0) @map("discount_rate") @db.Integer
+  discountUntil  DateTime? @map("discount_until") @db.Timestamp()
+  image          String    @db.VarChar(2048)
+  inStock        Int       @default(0) @map("in_stock") @db.Integer
+  isPreOrderOnly Boolean   @map("is_pre_order_only") @db.Boolean
+  isVisible      Boolean   @default(false) @map("is_visible") @db.Boolean
+  name           String    @db.VarChar(50)
+  orderCount     Int       @default(0) @map("order_count") @db.Integer // automatically updated
+  prepTime       Int       @map("prep_time") @db.Integer
+  price          Decimal   @db.Decimal(10, 2)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamp()
 
   // Front relation fields
   cartItems         CartItem[]
@@ -183,14 +186,16 @@ model Subscription {
   customerId String   @map("customer_id") @db.VarChar(250)
 
   // Mutable fields
-  deliveryStreet     String   @map("delivery_street") @db.VarChar(250)
-  deliveryCity       String   @map("delivery_city") @db.VarChar(100)
-  deliveryPostalCode String   @map("delivery_postal_code") @db.VarChar(20)
-  deliveryLatitude   Float    @map("delivery_latitude") @db.DoublePrecision
-  deliveryLongitude  Float    @map("delivery_longitude") @db.DoublePrecision
-  isActive           Boolean  @default(false) @map("is_active") @db.Boolean
-  isApproved         Boolean  @default(false) @map("is_approved") @db.Boolean
-  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamp()
+  days               ScheduleDay[]
+  deliveryStreet     String         @map("delivery_street") @db.VarChar(250)
+  deliveryCity       String         @map("delivery_city") @db.VarChar(100)
+  deliveryPostalCode String         @map("delivery_postal_code") @db.VarChar(20)
+  deliveryLatitude   Float          @map("delivery_latitude") @db.DoublePrecision
+  deliveryLongitude  Float          @map("delivery_longitude") @db.DoublePrecision
+  isActive           Boolean        @default(false) @map("is_active") @db.Boolean
+  isApproved         Boolean        @default(false) @map("is_approved") @db.Boolean
+  slots              ScheduleSlot[]
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamp()
 
   // Front relation fields
   orders            Order[]
@@ -202,17 +207,10 @@ model Subscription {
 
 model SubscriptionItem {
   // Immutable fields
-  id       String @id @default(uuid()) @db.Uuid
-  quantity Int    @db.Integer
+  id String @id @default(uuid()) @db.Uuid
 
   // Mutable fields
-  onMondays    ScheduleSlot[] @default([]) @map("on_mondays")
-  onTuesdays   ScheduleSlot[] @default([]) @map("on_tuesdays")
-  onWednesdays ScheduleSlot[] @default([]) @map("on_wednesdays")
-  onThursdays  ScheduleSlot[] @default([]) @map("on_thursdays")
-  onFridays    ScheduleSlot[] @default([]) @map("on_fridays")
-  onSaturdays  ScheduleSlot[] @default([]) @map("on_saturdays")
-  onSundays    ScheduleSlot[] @default([]) @map("on_sundays")
+  quantity Int @db.Integer
 
   // Foreign keys
   menuItemId     String @map("menu_item_id") @db.Uuid
@@ -269,29 +267,25 @@ enum RefundStatus {
   FAILED    @map("failed")
 }
 
+enum ScheduleDay {
+  MONDAY    @map("monday")
+  TUESDAY   @map("tuesday")
+  WEDNESDAY @map("wednesday")
+  THURSDAY  @map("thursday")
+  FRIDAY    @map("friday")
+  SATURDAY  @map("saturday")
+  SUNDAY    @map("sunday")
+}
+
 enum ScheduleSlot {
-  SLOT_0900 @map("slot_0900")
-  SLOT_0930 @map("slot_0930")
-  SLOT_1000 @map("slot_1000")
-  SLOT_1030 @map("slot_1030")
-  SLOT_1100 @map("slot_1100")
-  SLOT_1130 @map("slot_1130")
-  SLOT_1200 @map("slot_1200")
-  SLOT_1230 @map("slot_1230")
-  SLOT_1300 @map("slot_1300")
-  SLOT_1330 @map("slot_1330")
-  SLOT_1400 @map("slot_1400")
-  SLOT_1430 @map("slot_1430")
-  SLOT_1500 @map("slot_1500")
-  SLOT_1530 @map("slot_1530")
-  SLOT_1600 @map("slot_1600")
-  SLOT_1630 @map("slot_1630")
-  SLOT_1700 @map("slot_1700")
-  SLOT_1730 @map("slot_1730")
-  SLOT_1800 @map("slot_1800")
-  SLOT_1830 @map("slot_1830")
-  SLOT_1900 @map("slot_1900")
-  SLOT_1930 @map("slot_1930")
-  SLOT_2000 @map("slot_2000")
-  SLOT_2030 @map("slot_2030")
+  SLOT_08 @map("slot_08")
+  SLOT_09 @map("slot_09")
+  SLOT_10 @map("slot_10")
+  SLOT_11 @map("slot_11")
+  SLOT_12 @map("slot_12")
+  SLOT_13 @map("slot_13")
+  SLOT_17 @map("slot_17")
+  SLOT_18 @map("slot_18")
+  SLOT_19 @map("slot_19")
+  SLOT_20 @map("slot_20")
 }

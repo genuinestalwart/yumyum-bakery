@@ -17,6 +17,7 @@ import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
 import { SubscriptionResponseDto } from './dto/subscription-response.dto';
 import { FindProtectedManySubscriptionsDto } from './dto/find-protected-many-subscriptions.dto';
 import {
+	ApiPurgeResource,
 	ApiDeleteResource,
 	ApiGlobalErrors,
 	ApiUpdateResource,
@@ -105,6 +106,14 @@ export class SubscriptionsController {
 		return this.subscriptionsService.toggleStatus(requester.id, id);
 	}
 
+	@ApiPurgeResource()
+	@ApiOperation({ summary: 'Purge all subscriptions' })
+	@Delete()
+	@RequireRoles(ROLES.CUSTOMER)
+	async purge(@Requester() requester: RequestedBy): Promise<void> {
+		await this.subscriptionsService.purge(requester.id);
+	}
+
 	@ApiDeleteResource()
 	@ApiOperation({ summary: 'Delete a subscription' })
 	@Delete(':id')
@@ -113,6 +122,17 @@ export class SubscriptionsController {
 		@Param('id', ParseUUIDPipe) id: string,
 		@Requester() requester: RequestedBy,
 	): Promise<void> {
-		return this.subscriptionsService.delete(requester.id, id);
+		await this.subscriptionsService.delete(requester.id, id);
+	}
+
+	@ApiPurgeResource()
+	@ApiOperation({ summary: 'Prune hidden items of a subscription' })
+	@Delete(':id/prune')
+	@RequireRoles(ROLES.CUSTOMER)
+	async prune(
+		@Param('id', ParseUUIDPipe) id: string,
+		@Requester() requester: RequestedBy,
+	): Promise<void> {
+		await this.subscriptionsService.prune(requester.id, id);
 	}
 }

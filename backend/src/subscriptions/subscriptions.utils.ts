@@ -2,7 +2,10 @@ import { Prisma } from 'prisma/generated/client';
 import { SubscriptionResponseDto } from './dto/subscription-response.dto';
 
 export const include = {
-	subscriptionItems: { omit: { subscriptionId: true } },
+	subscriptionItems: {
+		include: { menuItem: { select: { archivedAt: true, isVisible: true } } },
+		omit: { subscriptionId: true },
+	},
 } satisfies Prisma.SubscriptionInclude;
 
 export const serializeSubscription = (
@@ -14,11 +17,15 @@ export const serializeSubscription = (
 		deliveryLongitude,
 		deliveryPostalCode,
 		deliveryStreet,
+		subscriptionItems,
 		...rest
 	} = subscription;
 
 	return {
 		...rest,
+		hiddenItemsCount: subscriptionItems.filter(
+			({ menuItem }) => menuItem.archivedAt !== null || !menuItem.isVisible,
+		).length,
 		location: {
 			deliveryCity,
 			deliveryLatitude,
@@ -26,5 +33,9 @@ export const serializeSubscription = (
 			deliveryPostalCode,
 			deliveryStreet,
 		},
+		subscriptionItems: subscriptionItems
+			.map(({ menuItem, ...rest }) => ({ ...rest, ...menuItem }))
+			.filter(({ archivedAt, isVisible }) => archivedAt === null && isVisible)
+			.map(({ archivedAt, isVisible, ...rest }) => rest),
 	};
 };

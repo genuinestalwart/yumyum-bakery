@@ -4,9 +4,6 @@ import { MenuCategoryResponseDto } from 'src/menu-categories/dto/menu-category-r
 export class CartItemResponseDto {
 	categories: MenuCategoryResponseDto[];
 
-	@ApiResponseProperty({ type: 'string' })
-	customerId: string;
-
 	@ApiResponseProperty({ format: 'uuid' })
 	id: string;
 
@@ -27,4 +24,11 @@ export class CartItemResponseDto {
 
 	@ApiProperty({ maximum: 999, minimum: 1, type: 'integer' })
 	quantity: number;
+}
+
+export class CartResponseDto {
+	cartItems: CartItemResponseDto[];
+
+	@ApiProperty({ minimum: 0, type: 'integer' })
+	hiddenItemsCount: number;
 }

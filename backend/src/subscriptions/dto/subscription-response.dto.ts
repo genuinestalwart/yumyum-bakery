@@ -1,33 +1,12 @@
-import { ApiResponseProperty, OmitType } from '@nestjs/swagger';
-import { ScheduleSlot } from 'prisma/generated/enums';
+import { ApiProperty, ApiResponseProperty, OmitType } from '@nestjs/swagger';
+import { ScheduleDay, ScheduleSlot } from 'prisma/generated/enums';
 import { LocationResponseDto } from 'src/common/dto/location-response.dto';
 import { OrderedItemResponseDto } from 'src/orders/dto/order-response.dto';
 
 export class SubscriptionItemResponseDto extends OmitType(
 	OrderedItemResponseDto,
 	['price'] as const,
-) {
-	@ApiResponseProperty({ enum: Object.values(ScheduleSlot), type: 'array' })
-	onMondays: ScheduleSlot[];
-
-	@ApiResponseProperty({ enum: Object.values(ScheduleSlot), type: 'array' })
-	onTuesdays: ScheduleSlot[];
-
-	@ApiResponseProperty({ enum: Object.values(ScheduleSlot), type: 'array' })
-	onWednesdays: ScheduleSlot[];
-
-	@ApiResponseProperty({ enum: Object.values(ScheduleSlot), type: 'array' })
-	onThursdays: ScheduleSlot[];
-
-	@ApiResponseProperty({ enum: Object.values(ScheduleSlot), type: 'array' })
-	onFridays: ScheduleSlot[];
-
-	@ApiResponseProperty({ enum: Object.values(ScheduleSlot), type: 'array' })
-	onSaturdays: ScheduleSlot[];
-
-	@ApiResponseProperty({ enum: Object.values(ScheduleSlot), type: 'array' })
-	onSundays: ScheduleSlot[];
-}
+) {}
 
 export class SubscriptionResponseDto {
 	@ApiResponseProperty({ format: 'date-time' })
@@ -35,6 +14,12 @@ export class SubscriptionResponseDto {
 
 	@ApiResponseProperty({ type: 'string' })
 	customerId: string;
+
+	@ApiResponseProperty({ enum: Object.values(ScheduleDay), type: 'array' })
+	days: ScheduleDay[];
+
+	@ApiProperty({ minimum: 0, type: 'integer' })
+	hiddenItemsCount: number;
 
 	@ApiResponseProperty({ format: 'uuid' })
 	id: string;
@@ -46,6 +31,10 @@ export class SubscriptionResponseDto {
 	isApproved: boolean;
 
 	location: LocationResponseDto;
+
+	@ApiResponseProperty({ enum: Object.values(ScheduleSlot), type: 'array' })
+	slots: ScheduleSlot[];
+
 	subscriptionItems: SubscriptionItemResponseDto[];
 
 	@ApiResponseProperty({ format: 'date-time' })

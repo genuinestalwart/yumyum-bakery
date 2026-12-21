@@ -158,7 +158,7 @@ export class OrdersController {
 		return this.statusesService.cancel(customerId, id);
 	}
 
-	@ApiOperation({ summary: 'Mark an order as paid' })
+	@ApiOperation({ summary: 'Mark an order as paid with cash' })
 	@ApiUpdateAndConflict({ type: OrderResponseDto })
 	@Patch(':id/pay-with-cash')
 	@RequireRoles(ROLES.ADMIN, ROLES.MANAGER, ROLES.STAFF)

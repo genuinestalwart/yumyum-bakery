@@ -51,7 +51,7 @@ export class RefundsService {
 
 		const refundedAmount = order.refunds
 			.filter((refund) => refund.status !== RefundStatus.FAILED)
-			.reduce((sum, { amount }) => sum.add(amount), new Prisma.Decimal(0))
+			.reduce((sum, { amount }) => sum.plus(amount), new Prisma.Decimal(0))
 			.toNumber();
 
 		if (Number(dto.amount) > order.amount.toNumber() - refundedAmount) {
