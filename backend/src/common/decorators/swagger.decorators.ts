@@ -36,6 +36,14 @@ export const ApiNotFoundAndOk = (options?: ApiResponseNoStatusOptions) => {
 	);
 };
 
+export const ApiPostActionResource = (options?: ApiResponseNoStatusOptions) => {
+	return applyDecorators(
+		ApiConflictResponse({ description: ERROR_MESSAGES.CONFLICT_STATE }),
+		ApiNotFoundAndOk(options),
+		HttpCode(HttpStatus.OK),
+	);
+};
+
 export const ApiCreateResource = (options?: ApiResponseNoStatusOptions) => {
 	return applyDecorators(
 		ApiCreatedResponse(options),

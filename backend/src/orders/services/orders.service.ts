@@ -60,25 +60,25 @@ export class OrdersService {
 				tx,
 			);
 
+			const orderedItems = items.map((item) => ({
+				menuItemId: item.menuItemId,
+				price: calculatePrice(
+					item.discountFrom,
+					item.discountRate,
+					item.discountUntil,
+					item.price,
+				),
+				quantity: item.quantity,
+			}));
+
 			return await tx.order.create({
 				data: {
-					amount: items.reduce(
+					amount: orderedItems.reduce(
 						(sum, { price, quantity }) => sum.plus(price.times(quantity)),
 						new Prisma.Decimal(0),
 					),
 					...rest,
-					orderedItems: {
-						create: items.map((item) => ({
-							menuItemId: item.menuItemId,
-							price: calculatePrice(
-								item.discountFrom,
-								item.discountRate,
-								item.discountUntil,
-								item.price,
-							),
-							quantity: item.quantity,
-						})),
-					},
+					orderedItems: { create: orderedItems },
 					orderType: dto.orderType,
 					orderStatus: firstAndLastStatuses[dto.orderType][0],
 					subscriptionId: dto.subscriptionId,

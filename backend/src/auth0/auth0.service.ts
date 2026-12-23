@@ -14,12 +14,12 @@ export class Auth0Service {
 		});
 	}
 
-	get roles() {
-		return this.management.roles;
+	get jobs() {
+		return this.management.jobs;
 	}
 
-	get tickets() {
-		return this.management.tickets;
+	get roles() {
+		return this.management.roles;
 	}
 
 	get users() {

@@ -7,9 +7,11 @@ import {
 } from '@nestjs/common';
 import { StripeService } from './stripe.service';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { ApiHandleWebhookResource } from './stripe.decorators';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiGlobalErrors } from 'src/common/decorators/swagger.decorators';
+import {
+	ApiGlobalErrors,
+	ApiPostActionResource,
+} from 'src/common/decorators/swagger.decorators';
 
 @ApiGlobalErrors()
 @ApiTags('Stripe')
@@ -17,7 +19,7 @@ import { ApiGlobalErrors } from 'src/common/decorators/swagger.decorators';
 export class StripeController {
 	constructor(private readonly stripeService: StripeService) {}
 
-	@ApiHandleWebhookResource()
+	@ApiPostActionResource({ description: 'Webhook event handled' })
 	@ApiOperation({ summary: 'Stripe webhook to receive event notifications' })
 	@Post('webhook')
 	async handleWebhook(

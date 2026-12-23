@@ -6,6 +6,7 @@ import {
 	Delete,
 	Query,
 	Get,
+	Post,
 } from '@nestjs/common';
 import { CustomersService } from './customers.service';
 import { UpdateCustomerEmailDto } from './dto/update-customer-email.dto';
@@ -17,6 +18,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
 	ApiDeleteAndConflict,
 	ApiGlobalErrors,
+	ApiPostActionResource,
 	ApiProtectedManyResource,
 	ApiUpdateResource,
 } from 'src/common/decorators/swagger.decorators';
@@ -32,6 +34,14 @@ export class CustomersController {
 		private readonly customersService: CustomersService,
 		private readonly reviewsService: ReviewsService,
 	) {}
+
+	@ApiPostActionResource({ description: 'Resent a verification email' })
+	@ApiOperation({ summary: 'Resend a verification email to a CUSTOMER' })
+	@Post('me/verification-email')
+	@RequireRoles(ROLES.CUSTOMER)
+	async resendVerificationEmail(@Requester() requester: RequestedBy) {
+		await this.customersService.resendVerificationEmail(requester.id);
+	}
 
 	@ApiProtectedManyResource({ type: [ReviewOfCustomerResponseDto] })
 	@ApiOperation({ summary: 'Find many protected reviews of a CUSTOMER' })

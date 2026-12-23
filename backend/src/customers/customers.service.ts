@@ -25,6 +25,17 @@ export class CustomersService {
 		private readonly usersService: UsersService,
 	) {}
 
+	async resendVerificationEmail(user_id: string): Promise<void> {
+		const customer = await this.usersService.findProtectedOne(user_id);
+		this.usersService.ensureNotBlocked(customer.blocked, customer.role);
+
+		if (customer.emailVerified) {
+			throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
+		}
+
+		await this.auth0Service.jobs.verificationEmail.create({ user_id });
+	}
+
 	async updateEmail(
 		dto: UpdateCustomerEmailDto,
 		id: string,

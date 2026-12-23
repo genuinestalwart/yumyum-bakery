@@ -39,10 +39,9 @@ export class EmployeesService {
 			app_metadata: { role: ROLE_PREFIX + dto.role },
 			connection: ENV.AUTH0_CONNECTION,
 			email: dto.email,
-			email_verified: false,
+			email_verified: true,
 			name: dto.name,
 			password: generatePassword(),
-			verify_email: false,
 		});
 
 		const id = employee.user_id!;
