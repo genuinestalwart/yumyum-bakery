@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { Requester } from 'src/common/decorators/requester.decorator';
-import { ROLES, type RequestedBy } from 'src/common/types/roles.types';
+import { type RequestedBy, ROLES } from 'src/common/types/roles.types';
 import { ApiProtectedUserResource } from './users.decorators';
 import {
 	ApiGlobalErrors,

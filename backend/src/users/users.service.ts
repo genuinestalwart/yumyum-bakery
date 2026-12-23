@@ -7,9 +7,9 @@ import { Auth0Service } from 'src/auth0/auth0.service';
 import { FindProtectedManyUsersDto } from './dto/find-protected-many-users.dto';
 import { SORT_BY } from './users.types';
 import {
+	type RequestedBy,
 	ROLES,
 	ROLE_PREFIX,
-	type RequestedBy,
 	type Role,
 } from 'src/common/types/roles.types';
 import { ProtectedUserResponseDto } from './dto/protected-user-response.dto';
@@ -24,11 +24,10 @@ import { ENV } from 'src/config/env';
 
 @Injectable()
 export class UsersService {
-	constructor(private readonly auth0Service: Auth0Service) {}
 	private readonly logger = createLogger(UsersService.name);
-
 	private publicFields = 'app_metadata,name,picture,user_id';
 	private protectedFields = `blocked,created_at,email,email_verified,identities,updated_at,${this.publicFields}`;
+	constructor(private readonly auth0Service: Auth0Service) {}
 
 	async findProtectedMany(
 		dto: FindProtectedManyUsersDto,

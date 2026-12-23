@@ -22,9 +22,6 @@ export class AuthGuard implements CanActivate {
 
 	/**
 	 * Validates the access token and extracts the requester's id and role from it.
-	 *
-	 * @throws {UnauthorizedException} If the access token is invalid
-	 * or doesn't contain requester's id and role.
 	 */
 	async canActivate(ctx: ExecutionContext): Promise<boolean> {
 		const request: Request = ctx.switchToHttp().getRequest();

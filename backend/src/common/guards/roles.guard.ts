@@ -10,19 +10,15 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import type { Role } from '../types/roles.types';
 import { ERROR_MESSAGES } from '../constants/errors.constants';
-import { RequireRoles } from '../decorators/require-roles.decorator';
 import { createLogger } from '../utils/logger.util';
 
 @Injectable()
 export class RolesGuard implements CanActivate {
-	constructor(private reflector: Reflector) {}
 	private readonly logger = createLogger(RolesGuard.name);
+	constructor(private reflector: Reflector) {}
 
 	/**
-	 * Ensures that the requester has one of the required roles.
-	 *
-	 * @see {@link RequireRoles} Decorator required on route handlers to set `roles` metadata.
-	 * @throws {ForbiddenException} If the requester doesn't have any of the required roles.
+	 * Ensures that the requester has at least one of the required roles.
 	 */
 
 	canActivate(
@@ -34,8 +30,7 @@ export class RolesGuard implements CanActivate {
 		]);
 
 		const request: Request = ctx.switchToHttp().getRequest();
-		const { method, url, ip } = request;
-		const user = request.user;
+		const { ip, method, url, user } = request;
 
 		if (!user) {
 			this.logger.warn(`Requester Not Found | ${method} ${url} | IP: ${ip}`);
@@ -44,7 +39,7 @@ export class RolesGuard implements CanActivate {
 
 		if (!requiredRoles.includes(user.role)) {
 			this.logger.warn(
-				`Missing Required Roles | ${method} ${url} | IP: ${ip} | Requester: ${JSON.stringify(user)} | Roles Required: ${requiredRoles.join(', ')}`,
+				`Missing Required Roles | ${method} ${url} | IP: ${ip} | Requester: ${JSON.stringify(user)}`,
 			);
 
 			throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);

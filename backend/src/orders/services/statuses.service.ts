@@ -16,11 +16,15 @@ import {
 } from '../orders.utils';
 import { createLogger } from 'src/common/utils/logger.util';
 import { OrderResponseDto } from '../dto/order-response.dto';
+import { MenuItemsService } from 'src/menu-items/menu-items.service';
 
 @Injectable()
 export class StatusesService {
-	constructor(private readonly prismaService: PrismaService) {}
 	private readonly logger = createLogger(StatusesService.name);
+	constructor(
+		private readonly menuItemsService: MenuItemsService,
+		private readonly prismaService: PrismaService,
+	) {}
 
 	async updateStatus(id: string, next: OrderStatus): Promise<OrderResponseDto> {
 		await this.validateNextStatus(id, next);
@@ -33,19 +37,31 @@ export class StatusesService {
 		customerId: string | undefined,
 		id: string,
 	): Promise<OrderResponseDto> {
-		if (customerId) {
-			const order = await this.prismaService.order.findUniqueOrThrow({
-				select: { customerId: true },
-				where: { id },
-			});
+		const order = await this.prismaService.order.findUniqueOrThrow({
+			select: {
+				customerId: true,
+				orderedItems: { select: { menuItemId: true, quantity: true } },
+			},
+			where: { id },
+		});
 
-			if (customerId !== order.customerId) {
-				throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
-			}
+		if (customerId && customerId !== order.customerId) {
+			throw new ForbiddenException(ERROR_MESSAGES.FORBIDDEN);
 		}
 
 		await this.validateNextStatus(id, OrderStatus.CANCELLED);
-		return this.updateAndSerialize(id, OrderStatus.CANCELLED, undefined);
+
+		const updatedOrder = await this.prismaService.$transaction(async (tx) => {
+			await this.menuItemsService.adjustStock(true, order.orderedItems, tx);
+
+			return await tx.order.update({
+				data: { orderStatus: OrderStatus.CANCELLED },
+				include,
+				where: { id },
+			});
+		});
+
+		return serializeOrder(false, updatedOrder);
 	}
 
 	async finish(id: string, code?: string) {

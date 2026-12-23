@@ -28,9 +28,9 @@ import {
 } from 'src/common/decorators/transform.decorators';
 import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types';
 import {
+	QUERY_STATUSES,
 	type QueryStatus,
 	SORT_BY,
-	QUERY_STATUSES,
 	type SortBy,
 } from '../orders.types';
 

@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { Role, ROLES } from 'src/common/types/roles.types';
+import { ROLES, type Role } from 'src/common/types/roles.types';
 
 export const checkIfHigherRole = (requester: Role, target: Role): boolean => {
 	const { ADMIN, CUSTOMER, MANAGER, STAFF } = ROLES;

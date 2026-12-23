@@ -1,5 +1,5 @@
 import { ScheduleDay, ScheduleSlot } from 'prisma/generated/enums';
-import { CreateOrderedItemDto } from 'src/orders/dto/create-order.dto';
+import { OrderedItemDto } from 'src/orders/dto/create-order.dto';
 import {
 	ArrayNotEmpty,
 	IsArray,
@@ -8,7 +8,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { LocationDto } from 'src/common/dto/location.dto';
-export class SubscriptionItemDto extends CreateOrderedItemDto {}
+export class SubscriptionItemDto extends OrderedItemDto {}
 
 export class CreateSubscriptionDto {
 	@IsArray()

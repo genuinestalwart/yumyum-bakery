@@ -1,5 +1,4 @@
 import {
-	ConflictException,
 	ForbiddenException,
 	Injectable,
 	NotFoundException,
@@ -23,19 +22,13 @@ import { ENV } from 'src/config/env';
 
 @Injectable()
 export class EmployeesService {
+	private readonly logger = createLogger(EmployeesService.name);
+
 	constructor(
 		private readonly auth0Service: Auth0Service,
 		private readonly usersService: UsersService,
 	) {}
 
-	private readonly logger = createLogger(EmployeesService.name);
-
-	/**
-	 * Creates a new MANAGER or STAFF with an unverified email address.
-	 *
-	 * @throws {ForbiddenException} If the requester doesn't have a higher role
-	 * than the employee being created.
-	 */
 	async create(
 		dto: CreateEmployeeDto,
 		requesterRole: Role,
@@ -65,9 +58,6 @@ export class EmployeesService {
 		}
 	}
 
-	/**
-	 * @throws {ConflictException} If the employee is deactivated.
-	 */
 	async updateRole(
 		dto: UpdateEmployeeRoleDto,
 		id: string,
@@ -127,10 +117,6 @@ export class EmployeesService {
 		}
 	}
 
-	/**
-	 * @throws {ForbiddenException} If the requester does not have a higher role
-	 * than the employee being created.
-	 */
 	private async setBlockStatus(
 		blocked: boolean,
 		id: string,
@@ -144,11 +130,8 @@ export class EmployeesService {
 
 		this.ensureHigherRole(requesterRole, targetRole);
 		const employee = await this.auth0Service.users.update(id, { blocked });
-
-		this.logger.log(
-			`Employee ${blocked ? 'd' : 'r'}eactivated successfully | ID: ${id}`,
-		);
-
+		const word = blocked ? 'deactivated' : 'reactivated';
+		this.logger.log(`Employee ${word} successfully | ID: ${id}`);
 		return serializeProtectedUser(employee);
 	}
 }

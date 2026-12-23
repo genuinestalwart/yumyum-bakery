@@ -4,7 +4,7 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
-import { CreateOrderDto, CreateOrderedItemDto } from '../dto/create-order.dto';
+import { CreateOrderDto, OrderedItemDto } from '../dto/create-order.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { OrderStatus, OrderType, PaymentStatus } from 'prisma/generated/enums';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
@@ -25,16 +25,18 @@ import { toConditionalValue } from 'src/common/utils/conditional.util';
 import { getSortOrder } from 'src/common/utils/sort-order.util';
 import { createLogger } from 'src/common/utils/logger.util';
 import { OrderResponseDto } from '../dto/order-response.dto';
+import { MenuItemsService } from 'src/menu-items/menu-items.service';
 const { DELIVERY, PICKUP, SUBSCRIPTION, WALK_IN } = OrderType;
 
 @Injectable()
 export class OrdersService {
+	private readonly logger = createLogger(OrdersService.name);
+
 	constructor(
+		private readonly menuItemsService: MenuItemsService,
 		private readonly prismaService: PrismaService,
 		private readonly usersService: UsersService,
 	) {}
-
-	private readonly logger = createLogger(OrdersService.name);
 
 	async create(
 		dto: CreateOrderDto,
@@ -46,36 +48,44 @@ export class OrdersService {
 			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
 		}
 
-		const order = await this.prismaService.order.create({
-			data: {
-				amount: items.reduce(
-					(sum, { price, quantity }) => sum.plus(price.times(quantity)),
-					new Prisma.Decimal(0),
-				),
-				...rest,
-				orderedItems: {
-					create: items.map((item) => ({
-						menuItemId: item.menuItemId,
-						price: calculatePrice(
-							item.discountFrom,
-							item.discountRate,
-							item.discountUntil,
-							item.price,
-						),
-						quantity: item.quantity,
-					})),
-				},
-				orderType: dto.orderType,
-				orderStatus: firstAndLastStatuses[dto.orderType][0],
-				subscriptionId: dto.subscriptionId,
-			},
-			include,
-		});
+		const order = await this.prismaService.$transaction(async (tx) => {
+			if (dto.orderType === DELIVERY || dto.orderType === PICKUP) {
+				const { customerId } = rest;
+				await tx.cartItem.deleteMany({ where: { customerId } });
+			}
 
-		if (dto.orderType === DELIVERY || dto.orderType === PICKUP) {
-			const { customerId } = rest;
-			await this.prismaService.cartItem.deleteMany({ where: { customerId } });
-		}
+			await this.menuItemsService.adjustStock(
+				false,
+				items.map(({ menuItemId, quantity }) => ({ menuItemId, quantity })),
+				tx,
+			);
+
+			return await tx.order.create({
+				data: {
+					amount: items.reduce(
+						(sum, { price, quantity }) => sum.plus(price.times(quantity)),
+						new Prisma.Decimal(0),
+					),
+					...rest,
+					orderedItems: {
+						create: items.map((item) => ({
+							menuItemId: item.menuItemId,
+							price: calculatePrice(
+								item.discountFrom,
+								item.discountRate,
+								item.discountUntil,
+								item.price,
+							),
+							quantity: item.quantity,
+						})),
+					},
+					orderType: dto.orderType,
+					orderStatus: firstAndLastStatuses[dto.orderType][0],
+					subscriptionId: dto.subscriptionId,
+				},
+				include,
+			});
+		});
 
 		return serializeOrder(!!userId, order);
 	}
@@ -189,7 +199,7 @@ export class OrdersService {
 		});
 	}
 
-	private async resolveMenuItems(items: CreateOrderedItemDto[]) {
+	private async resolveMenuItems(items: OrderedItemDto[]) {
 		const menuItemIds = items.map(({ menuItemId }) => menuItemId);
 
 		if (menuItemIds.length > [...new Set(menuItemIds)].length) {

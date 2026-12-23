@@ -28,7 +28,7 @@ const loadEnv = () => {
 	}
 
 	if (!Number.isInteger(port) || port <= 0) {
-		throw new Error('Invalid "PORT" environment variable provided');
+		throw new Error('Invalid [PORT] environment variable provided');
 	}
 
 	return {

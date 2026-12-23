@@ -20,9 +20,12 @@ import { SORT_BY } from './refunds.types';
 import { getSortOrder } from 'src/common/utils/sort-order.util';
 import { RefundResponseDto } from './dto/refund-response.dto';
 import { UpdateRefundStatusDto } from './dto/update-refund-status.dto';
+import { createLogger } from 'src/common/utils/logger.util';
 
 @Injectable()
 export class RefundsService {
+	private readonly logger = createLogger(RefundsService.name);
+
 	constructor(
 		private readonly prismaService: PrismaService,
 		private readonly stripeService: StripeService,
@@ -42,6 +45,7 @@ export class RefundsService {
 		});
 
 		if (order.paymentStatus === PaymentStatus.UNPAID) {
+			this.logger.log(`Unpaid order can't be refunded | ID: ${dto.orderId}`);
 			throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
 		}
 

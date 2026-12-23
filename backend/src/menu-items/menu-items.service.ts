@@ -8,7 +8,10 @@ import { UpdateMenuItemDto } from './dto/update-menu-item.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Prisma } from 'prisma/generated/client';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { UpdateMenuItemStockDto } from './dto/update-menu-item-stock.dto';
+import {
+	AdjustMenuItemStockDto,
+	UpdateMenuItemStockDto,
+} from './dto/update-menu-item-stock.dto';
 import { ProtectedMenuItemResponseDto } from './dto/protected-menu-item-response.dto';
 import { PublicMenuItemResponseDto } from './dto/public-menu-item.response.dto';
 import { FindProtectedManyMenuItemsDto } from './dto/find-protected-many-menu-items.dto';
@@ -29,8 +32,8 @@ import { ApplyDiscountDto } from './dto/apply-discount.dto';
 
 @Injectable()
 export class MenuItemsService {
-	constructor(private readonly prismaService: PrismaService) {}
 	private readonly logger = createLogger(MenuItemsService.name);
+	constructor(private readonly prismaService: PrismaService) {}
 
 	async create(dto: CreateMenuItemDto): Promise<ProtectedMenuItemResponseDto> {
 		const menuItem = await this.prismaService.menuItem.create({
@@ -183,6 +186,19 @@ export class MenuItemsService {
 		}
 
 		await this.prismaService.menuItem.delete({ where: { id } });
+	}
+
+	async adjustStock(
+		isCanceled: boolean,
+		orderedItems: AdjustMenuItemStockDto[],
+		tx: Prisma.TransactionClient,
+	) {
+		for (const { menuItemId: id, quantity: qt } of orderedItems) {
+			await tx.menuItem.update({
+				data: { inStock: isCanceled ? { increment: qt } : { decrement: qt } },
+				where: { ...(isCanceled ? {} : { inStock: { gte: qt } }), id },
+			});
+		}
 	}
 
 	private async getMenuItemStatus(id: string) {

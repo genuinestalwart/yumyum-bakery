@@ -14,7 +14,7 @@ import { OrderType } from 'prisma/generated/enums';
 import { ToTrimmedUpperCase } from 'src/common/decorators/transform.decorators';
 import { LocationDto } from 'src/common/dto/location.dto';
 
-export class CreateOrderedItemDto {
+export class OrderedItemDto {
 	@IsUUID()
 	menuItemId: string;
 
@@ -30,9 +30,9 @@ export class CreateOrderDto {
 	@IsOptional()
 	@IsArray()
 	@ArrayNotEmpty()
-	@Type(() => CreateOrderedItemDto)
+	@Type(() => OrderedItemDto)
 	@ValidateNested({ each: true })
-	orderedItems?: CreateOrderedItemDto[];
+	orderedItems?: OrderedItemDto[];
 
 	@ToTrimmedUpperCase()
 	@IsEnum(OrderType)

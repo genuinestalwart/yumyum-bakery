@@ -20,19 +20,25 @@ export class CartService {
 	): Promise<CartResponseDto> {
 		const { menuItemId } = dto;
 
-		const cartItems = await this.prismaService.$transaction(async (tx) => {
-			await tx.menuItem.findUniqueOrThrow({
-				where: { archivedAt: null, id: menuItemId, isVisible: true },
-			});
+		const { inStock } = await this.prismaService.menuItem.findUniqueOrThrow({
+			select: { inStock: true },
+			where: { archivedAt: null, id: menuItemId, isVisible: true },
+		});
 
-			await tx.cartItem.upsert({
-				create: { customerId, menuItemId },
-				include,
-				update: { quantity: { increment: 1 } },
-				where: { customerId_menuItemId: { customerId, menuItemId } },
-			});
+		if (inStock === 0) {
+			throw new BadRequestException('Stock is empty');
+		}
 
-			return tx.cartItem.findMany({ include, where: { customerId } });
+		await this.prismaService.cartItem.upsert({
+			create: { customerId, menuItemId },
+			include,
+			update: { quantity: { increment: 1 } },
+			where: { customerId_menuItemId: { customerId, menuItemId } },
+		});
+
+		const cartItems = await this.prismaService.cartItem.findMany({
+			include,
+			where: { customerId },
 		});
 
 		return serializeProtectedCart(cartItems);
@@ -52,35 +58,36 @@ export class CartService {
 		dto: UpdateCartItemDto,
 		id: string,
 	): Promise<CartResponseDto> {
-		const cartItems = await this.prismaService.$transaction(async (tx) => {
-			const { menuItem } = await tx.cartItem.findUniqueOrThrow({
-				select: {
-					menuItem: {
-						select: { archivedAt: true, inStock: true, isVisible: true },
-					},
+		const { menuItem } = await this.prismaService.cartItem.findUniqueOrThrow({
+			select: {
+				menuItem: {
+					select: { archivedAt: true, inStock: true, isVisible: true },
 				},
+			},
+			where: { customerId, id },
+		});
+
+		if (menuItem.archivedAt !== null || !menuItem.isVisible) {
+			throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
+		}
+
+		if (dto.quantity > menuItem.inStock) {
+			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
+		}
+
+		if (dto.quantity < 1) {
+			await this.prismaService.cartItem.delete({ where: { customerId, id } });
+		} else {
+			await this.prismaService.cartItem.update({
+				data: { quantity: dto.quantity },
+				include,
 				where: { customerId, id },
 			});
+		}
 
-			if (menuItem.archivedAt !== null || !menuItem.isVisible) {
-				throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
-			}
-
-			if (dto.quantity > menuItem.inStock) {
-				throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
-			}
-
-			if (dto.quantity < 1) {
-				await tx.cartItem.delete({ where: { customerId, id } });
-			} else {
-				await tx.cartItem.update({
-					data: { quantity: dto.quantity },
-					include,
-					where: { customerId, id },
-				});
-			}
-
-			return tx.cartItem.findMany({ include, where: { customerId } });
+		const cartItems = await this.prismaService.cartItem.findMany({
+			include,
+			where: { customerId },
 		});
 
 		return serializeProtectedCart(cartItems);

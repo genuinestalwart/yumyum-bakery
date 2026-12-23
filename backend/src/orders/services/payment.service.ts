@@ -14,45 +14,54 @@ import { OrderResponseDto } from '../dto/order-response.dto';
 
 @Injectable()
 export class PaymentService {
+	private readonly logger = createLogger(PaymentService.name);
+
 	constructor(
 		private readonly prismaService: PrismaService,
 		private readonly stripeService: StripeService,
 	) {}
 
-	private readonly logger = createLogger(PaymentService.name);
-
 	async checkout(id: string, isCustomer: boolean): Promise<OrderResponseDto> {
 		const { line_items, order } = await this.resolveOrder(id);
 		const { checkoutId, checkoutUrl } = order;
 
-		if (checkoutId && checkoutUrl) {
-			const session = await this.stripeService.sessions.retrieve(checkoutId);
+		return this.prismaService.$transaction(async (tx) => {
+			if (checkoutId && checkoutUrl) {
+				const session = await this.stripeService.sessions.retrieve(checkoutId);
 
-			if (session.status === 'complete') {
-				await this.stripeService.markAsPaidOnline(id);
-				this.throwAlreadyPaid(id);
-			} else if (session.status === 'open') {
-				return serializeOrder(isCustomer, order);
+				if (session.status === 'complete') {
+					const paymentMethod = PaymentMethod.ONLINE;
+					const paymentStatus = PaymentStatus.PAID;
+
+					await tx.order.update({
+						data: { checkoutUrl: null, paymentMethod, paymentStatus },
+						where: { id },
+					});
+
+					this.throwAlreadyPaid(id);
+				} else if (session.status === 'open') {
+					return serializeOrder(isCustomer, order);
+				}
 			}
-		}
 
-		const session = await this.stripeService.sessions.create({
-			cancel_url: ENV.STRIPE_REDIRECT_URL,
-			client_reference_id: id,
-			customer_creation: 'if_required',
-			line_items,
-			mode: 'payment',
-			submit_type: 'pay',
-			success_url: ENV.STRIPE_REDIRECT_URL,
+			const session = await this.stripeService.sessions.create({
+				cancel_url: ENV.STRIPE_REDIRECT_URL,
+				client_reference_id: id,
+				customer_creation: 'if_required',
+				line_items,
+				mode: 'payment',
+				submit_type: 'pay',
+				success_url: ENV.STRIPE_REDIRECT_URL,
+			});
+
+			const updatedOrder = await tx.order.update({
+				data: { checkoutId: session.id, checkoutUrl: session.url },
+				include,
+				where: { id },
+			});
+
+			return serializeOrder(isCustomer, updatedOrder);
 		});
-
-		const updatedOrder = await this.prismaService.order.update({
-			data: { checkoutId: session.id, checkoutUrl: session.url },
-			include,
-			where: { id },
-		});
-
-		return serializeOrder(isCustomer, updatedOrder);
 	}
 
 	async payWithCash(id: string): Promise<OrderResponseDto> {

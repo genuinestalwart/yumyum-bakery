@@ -1,5 +1,20 @@
 import { Prisma } from 'prisma/generated/client';
 import { SubscriptionResponseDto } from './dto/subscription-response.dto';
+import { CronOptions } from '@nestjs/schedule';
+import { ENV } from 'src/config/env';
+
+export const cronOptions: CronOptions = {
+	disabled: !ENV.SCHEDULE_ORDERS,
+	timeZone: ENV.TIMEZONE,
+	waitForCompletion: true,
+};
+
+export const dateTimeOptions: Intl.DateTimeFormatOptions = {
+	timeZone: ENV.TIMEZONE,
+	weekday: 'long',
+	hour: '2-digit',
+	hour12: false,
+};
 
 export const include = {
 	subscriptionItems: {

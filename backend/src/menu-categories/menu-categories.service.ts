@@ -3,12 +3,10 @@ import { MenuCategoryDto } from './dto/menu-category.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { MenuCategoryResponseDto } from './dto/menu-category-response.dto';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { createLogger } from 'src/common/utils/logger.util';
 
 @Injectable()
 export class MenuCategoriesService {
 	constructor(private readonly prismaService: PrismaService) {}
-	private readonly logger = createLogger(MenuCategoriesService.name);
 
 	async create(dto: MenuCategoryDto): Promise<MenuCategoryResponseDto> {
 		return this.prismaService.menuCategory.create({ data: dto });
@@ -33,7 +31,6 @@ export class MenuCategoriesService {
 		});
 
 		if (tiedToMenuItems > 0) {
-			this.logger.warn(`Menu Category is tied to some Menu Items | ID: ${id}`);
 			throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
 		}
 

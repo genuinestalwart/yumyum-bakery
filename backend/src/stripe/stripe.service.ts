@@ -11,12 +11,12 @@ import {
 
 @Injectable()
 export class StripeService {
+	private readonly stripe: Stripe;
+	private readonly logger = createLogger(StripeService.name);
+
 	constructor(private readonly prismaService: PrismaService) {
 		this.stripe = new Stripe(ENV.STRIPE_SECRET_KEY, { typescript: true });
 	}
-
-	private readonly stripe: Stripe;
-	private readonly logger = createLogger(StripeService.name);
 
 	get events() {
 		return this.stripe.v2.core.events;
@@ -52,7 +52,14 @@ export class StripeService {
 				const isUnpaid = order.paymentStatus === PaymentStatus.UNPAID;
 
 				if (isUnpaid && status === 'complete') {
-					await this.markAsPaidOnline(client_reference_id);
+					const paymentMethod = PaymentMethod.ONLINE;
+					const paymentStatus = PaymentStatus.PAID;
+
+					await this.prismaService.order.update({
+						data: { checkoutUrl: null, paymentMethod, paymentStatus },
+						where: { id },
+					});
+
 					this.logger.log(`Order marked as paid online | ID: ${order.id}`);
 				} else if (isUnpaid && status === 'expired') {
 					await this.prismaService.order.update({
@@ -82,16 +89,5 @@ export class StripeService {
 				});
 			}
 		}
-	}
-
-	async markAsPaidOnline(id: string): Promise<void> {
-		await this.prismaService.order.update({
-			data: {
-				checkoutUrl: null,
-				paymentMethod: PaymentMethod.ONLINE,
-				paymentStatus: PaymentStatus.PAID,
-			},
-			where: { id },
-		});
 	}
 }

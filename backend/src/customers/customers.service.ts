@@ -1,6 +1,5 @@
 import {
 	ConflictException,
-	ForbiddenException,
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
@@ -14,31 +13,18 @@ import { Prisma } from 'prisma/generated/client';
 import { serializeProtectedUser } from 'src/users/users.utils';
 import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto';
 import { createLogger } from 'src/common/utils/logger.util';
+import { activeStatuses } from './customers.utils';
 
 @Injectable()
 export class CustomersService {
+	private readonly logger = createLogger(CustomersService.name);
+
 	constructor(
 		private readonly auth0Service: Auth0Service,
 		private readonly prismaService: PrismaService,
 		private readonly usersService: UsersService,
 	) {}
 
-	private readonly logger = createLogger(CustomersService.name);
-
-	private readonly orderStatus = {
-		notIn: [
-			'CANCELLED',
-			'COMPLETED',
-			'DELIVERED',
-			'FAILED',
-			'PICKED_UP',
-			'REJECTED',
-		],
-	} satisfies Prisma.EnumOrderStatusFilter;
-
-	/**
-	 * @throws {ForbiddenException} If the CUSTOMER is banned.
-	 */
 	async updateEmail(
 		dto: UpdateCustomerEmailDto,
 		id: string,
@@ -67,19 +53,16 @@ export class CustomersService {
 		return this.setBlockStatus(false, id);
 	}
 
-	/**
-	 * @throws {ForbiddenException} If the CUSTOMER is banned.
-	 */
 	async delete(id: string): Promise<void> {
 		const { blocked } = await this.usersService.findProtectedOne(id);
 		this.usersService.ensureNotBlocked(blocked, ROLES.CUSTOMER);
 
 		const ongoingOrders = await this.prismaService.order.count({
-			where: { customerId: id, orderStatus: this.orderStatus },
+			where: { customerId: id, orderStatus: activeStatuses },
 		});
 
 		if (ongoingOrders > 0) {
-			this.logger.warn(`CUSTOMER has active orders ongoing | ID: ${id}`);
+			this.logger.warn(`CUSTOMER has unfinished orders | ID: ${id}`);
 			throw new ConflictException(ERROR_MESSAGES.CONFLICT_STATE);
 		}
 
@@ -126,7 +109,7 @@ export class CustomersService {
 
 				await tx.order.updateMany({
 					data: { orderStatus: 'CANCELLED' },
-					where: { customerId: id, orderStatus: this.orderStatus },
+					where: { customerId: id, orderStatus: activeStatuses },
 				});
 
 				return await this.auth0Service.users.update(id, { blocked });
