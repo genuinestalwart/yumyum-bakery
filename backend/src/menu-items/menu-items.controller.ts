@@ -8,7 +8,6 @@ import {
 	Delete,
 	ParseUUIDPipe,
 	Query,
-	BadRequestException,
 } from '@nestjs/common';
 import { MenuItemsService } from './menu-items.service';
 import { CreateMenuItemDto } from './dto/create-menu-item.dto';
@@ -26,7 +25,6 @@ import {
 	ApiNotFoundAndOk,
 	ApiUpdateAndConflict,
 } from 'src/common/decorators/swagger.decorators';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ReviewsService } from 'src/reviews/reviews.service';
 import { FindPublicManyReviewsDto } from 'src/reviews/dto/find-public-many-reviews.dto';
@@ -88,10 +86,6 @@ export class MenuItemsController {
 		@Body() body: UpdateMenuItemDto,
 		@Param('id', ParseUUIDPipe) id: string,
 	): Promise<ProtectedMenuItemResponseDto> {
-		if (Object.keys(body).length === 0) {
-			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
-		}
-
 		return this.menuItemsService.update(body, id);
 	}
 

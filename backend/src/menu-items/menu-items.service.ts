@@ -111,6 +111,10 @@ export class MenuItemsService {
 		dto: UpdateMenuItemDto,
 		id: string,
 	): Promise<ProtectedMenuItemResponseDto> {
+		if (Object.keys(dto).length === 0) {
+			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
+		}
+
 		return this.updateAndSerialize(sanitizeMenuItem(dto), id);
 	}
 
@@ -192,7 +196,7 @@ export class MenuItemsService {
 		isCanceled: boolean,
 		orderedItems: AdjustMenuItemStockDto[],
 		tx: Prisma.TransactionClient,
-	) {
+	): Promise<void> {
 		for (const { menuItemId: id, quantity: qt } of orderedItems) {
 			await tx.menuItem.update({
 				data: { inStock: isCanceled ? { increment: qt } : { decrement: qt } },

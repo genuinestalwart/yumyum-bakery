@@ -39,7 +39,9 @@ export class CustomersController {
 	@ApiOperation({ summary: 'Resend a verification email to a CUSTOMER' })
 	@Post('me/verification-email')
 	@RequireRoles(ROLES.CUSTOMER)
-	async resendVerificationEmail(@Requester() requester: RequestedBy) {
+	async resendVerificationEmail(
+		@Requester() requester: RequestedBy,
+	): Promise<void> {
 		await this.customersService.resendVerificationEmail(requester.id);
 	}
 

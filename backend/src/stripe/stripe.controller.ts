@@ -1,12 +1,5 @@
-import {
-	Controller,
-	Post,
-	Headers,
-	BadRequestException,
-	RawBody,
-} from '@nestjs/common';
+import { Controller, Post, Headers, RawBody } from '@nestjs/common';
 import { StripeService } from './stripe.service';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
 	ApiGlobalErrors,
@@ -26,10 +19,6 @@ export class StripeController {
 		@RawBody() rawBody?: Buffer,
 		@Headers('stripe-signature') signature?: string,
 	): Promise<void> {
-		if (!rawBody || !signature) {
-			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
-		}
-
 		await this.stripeService.handleWebhook(rawBody, signature);
 	}
 }

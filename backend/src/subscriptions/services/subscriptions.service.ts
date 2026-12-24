@@ -180,7 +180,9 @@ export class SubscriptionsService {
 		});
 	}
 
-	private async ensureMenuItemsExist(items: SubscriptionItemDto[]) {
+	private async ensureMenuItemsExist(
+		items: SubscriptionItemDto[],
+	): Promise<void> {
 		const menuItemIds = items.map(({ menuItemId }) => menuItemId);
 
 		if (menuItemIds.length > [...new Set(menuItemIds)].length) {

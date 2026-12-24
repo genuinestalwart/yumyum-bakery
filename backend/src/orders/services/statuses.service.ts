@@ -64,7 +64,7 @@ export class StatusesService {
 		return serializeOrder(false, updatedOrder);
 	}
 
-	async finish(id: string, code?: string) {
+	async finish(id: string, code?: string): Promise<OrderResponseDto> {
 		const order = await this.validateNextStatus(id, 'FINISHED');
 		const needsVerification = order.orderType !== OrderType.WALK_IN;
 

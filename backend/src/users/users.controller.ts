@@ -1,12 +1,4 @@
-import {
-	Controller,
-	Get,
-	Body,
-	Patch,
-	Param,
-	BadRequestException,
-	Query,
-} from '@nestjs/common';
+import { Controller, Get, Body, Patch, Param, Query } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { Requester } from 'src/common/decorators/requester.decorator';
 import { type RequestedBy, ROLES } from 'src/common/types/roles.types';
@@ -19,7 +11,6 @@ import { ProtectedUserResponseDto } from './dto/protected-user-response.dto';
 import { PublicUserResponseDto } from './dto/public-user-response.dto';
 import { UpdateUserProfileDto } from './dto/update-user-profile.dto';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 import { FindPublicManyUsersDto } from './dto/find-public-many-users.dto';
 import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
 
@@ -63,10 +54,6 @@ export class UsersController {
 		@Body() body: UpdateUserProfileDto,
 		@Requester() requester: RequestedBy,
 	): Promise<ProtectedUserResponseDto> {
-		if (Object.keys(body).length === 0) {
-			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
-		}
-
 		return this.usersService.updateProfile(body, requester);
 	}
 }

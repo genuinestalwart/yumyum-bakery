@@ -1,4 +1,5 @@
 import {
+	BadRequestException,
 	ConflictException,
 	ForbiddenException,
 	Injectable,
@@ -96,6 +97,10 @@ export class UsersService {
 		dto: UpdateUserProfileDto,
 		requester: RequestedBy,
 	): Promise<ProtectedUserResponseDto> {
+		if (Object.keys(dto).length === 0) {
+			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
+		}
+
 		const { blocked, role } = await this.findProtectedOne(requester.id);
 		this.ensureNotBlocked(blocked, role);
 		const user = await this.auth0Service.users.update(requester.id, dto);
@@ -116,7 +121,7 @@ export class UsersService {
 		}
 	}
 
-	async ensureVerifiedUser(id: string) {
+	async ensureVerifiedUser(id: string): Promise<void> {
 		const { emailVerified } = await this.findProtectedOne(id);
 
 		if (!emailVerified) {

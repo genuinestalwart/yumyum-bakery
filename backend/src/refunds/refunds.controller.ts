@@ -62,7 +62,7 @@ export class RefundsController {
 	async updateStatus(
 		@Body() body: UpdateRefundStatusDto,
 		@Param('id', ParseUUIDPipe) id: string,
-	) {
+	): Promise<RefundResponseDto> {
 		return this.refundsService.updateStatus(body, id);
 	}
 }

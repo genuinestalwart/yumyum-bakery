@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import Stripe from 'stripe';
 import { ENV } from 'src/config/env';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -9,6 +9,7 @@ import {
 	RefundStatus,
 } from 'prisma/generated/enums';
 import { ResendService } from 'src/resend/resend.service';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 
 @Injectable()
 export class StripeService {
@@ -34,7 +35,11 @@ export class StripeService {
 		return this.stripe.checkout.sessions;
 	}
 
-	async handleWebhook(payload: Buffer, header: string): Promise<void> {
+	async handleWebhook(payload?: Buffer, header?: string): Promise<void> {
+		if (!payload || !header) {
+			throw new BadRequestException(ERROR_MESSAGES.BAD_REQUEST);
+		}
+
 		const secret = ENV.STRIPE_WEBHOOK_SECRET;
 		const { id } = this.stripe.parseEventNotification(payload, header, secret);
 		const event = await this.stripe.v2.core.events.retrieve(id);

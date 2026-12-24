@@ -110,7 +110,10 @@ export class RefundsService {
 		return serializeRefund(refund);
 	}
 
-	async updateStatus(dto: UpdateRefundStatusDto, id: string) {
+	async updateStatus(
+		dto: UpdateRefundStatusDto,
+		id: string,
+	): Promise<RefundResponseDto> {
 		const { order } = await this.prismaService.refund.findUniqueOrThrow({
 			select: { order: { select: { paymentMethod: true } } },
 			where: { id },
