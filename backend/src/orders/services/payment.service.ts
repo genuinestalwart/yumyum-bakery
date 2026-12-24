@@ -11,6 +11,7 @@ import { PaymentMethod, PaymentStatus } from 'prisma/generated/enums';
 import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
 import { ENV } from 'src/config/env';
 import { OrderResponseDto } from '../dto/order-response.dto';
+import { ResendService } from 'src/resend/resend.service';
 
 @Injectable()
 export class PaymentService {
@@ -18,6 +19,7 @@ export class PaymentService {
 
 	constructor(
 		private readonly prismaService: PrismaService,
+		private readonly resendService: ResendService,
 		private readonly stripeService: StripeService,
 	) {}
 
@@ -88,6 +90,7 @@ export class PaymentService {
 			where: { id },
 		});
 
+		// await this.resendService.emails.send({});
 		return serializeOrder(false, updatedOrder);
 	}
 

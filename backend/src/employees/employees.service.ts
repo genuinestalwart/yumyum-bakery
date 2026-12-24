@@ -19,6 +19,7 @@ import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.
 import { createLogger } from 'src/common/utils/logger.util';
 import { checkIfHigherRole, generatePassword } from './employees.utils';
 import { ENV } from 'src/config/env';
+import { ResendService } from 'src/resend/resend.service';
 
 @Injectable()
 export class EmployeesService {
@@ -26,6 +27,7 @@ export class EmployeesService {
 
 	constructor(
 		private readonly auth0Service: Auth0Service,
+		private readonly resendService: ResendService,
 		private readonly usersService: UsersService,
 	) {}
 
@@ -129,6 +131,7 @@ export class EmployeesService {
 
 		this.ensureHigherRole(requesterRole, targetRole);
 		const employee = await this.auth0Service.users.update(id, { blocked });
+		// await this.resendService.emails.send({});
 		const word = blocked ? 'deactivated' : 'reactivated';
 		this.logger.log(`Employee ${word} successfully | ID: ${id}`);
 		return serializeProtectedUser(employee);

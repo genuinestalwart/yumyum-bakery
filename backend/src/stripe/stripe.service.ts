@@ -8,13 +8,17 @@ import {
 	PaymentStatus,
 	RefundStatus,
 } from 'prisma/generated/enums';
+import { ResendService } from 'src/resend/resend.service';
 
 @Injectable()
 export class StripeService {
 	private readonly stripe: Stripe;
 	private readonly logger = createLogger(StripeService.name);
 
-	constructor(private readonly prismaService: PrismaService) {
+	constructor(
+		private readonly prismaService: PrismaService,
+		private readonly resendService: ResendService,
+	) {
 		this.stripe = new Stripe(ENV.STRIPE_SECRET_KEY, { typescript: true });
 	}
 
@@ -57,9 +61,10 @@ export class StripeService {
 
 					await this.prismaService.order.update({
 						data: { checkoutUrl: null, paymentMethod, paymentStatus },
-						where: { id },
+						where: { id: client_reference_id },
 					});
 
+					// await this.resendService.emails.send({});
 					this.logger.log(`Order marked as paid online | ID: ${order.id}`);
 				} else if (isUnpaid && status === 'expired') {
 					await this.prismaService.order.update({
@@ -82,6 +87,8 @@ export class StripeService {
 					data: { status: RefundStatus.SUCCEEDED },
 					where: { referenceId: refundId },
 				});
+
+				// await this.resendService.emails.send({});
 			} else if (status === 'failed' || status === 'canceled') {
 				await this.prismaService.refund.update({
 					data: { status: RefundStatus.FAILED },

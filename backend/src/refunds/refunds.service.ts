@@ -21,6 +21,7 @@ import { getSortOrder } from 'src/common/utils/sort-order.util';
 import { RefundResponseDto } from './dto/refund-response.dto';
 import { UpdateRefundStatusDto } from './dto/update-refund-status.dto';
 import { createLogger } from 'src/common/utils/logger.util';
+import { ResendService } from 'src/resend/resend.service';
 
 @Injectable()
 export class RefundsService {
@@ -28,6 +29,7 @@ export class RefundsService {
 
 	constructor(
 		private readonly prismaService: PrismaService,
+		private readonly resendService: ResendService,
 		private readonly stripeService: StripeService,
 	) {}
 
@@ -122,6 +124,10 @@ export class RefundsService {
 			data: { status: dto.status },
 			where: { id },
 		});
+
+		if (dto.status === RefundStatus.SUCCEEDED) {
+			// await this.resendService.emails.send({});
+		}
 
 		return serializeRefund(refund);
 	}

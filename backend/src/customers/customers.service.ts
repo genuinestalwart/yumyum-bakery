@@ -14,6 +14,7 @@ import { serializeProtectedUser } from 'src/users/users.utils';
 import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto';
 import { createLogger } from 'src/common/utils/logger.util';
 import { activeStatuses } from './customers.utils';
+import { ResendService } from 'src/resend/resend.service';
 
 @Injectable()
 export class CustomersService {
@@ -22,6 +23,7 @@ export class CustomersService {
 	constructor(
 		private readonly auth0Service: Auth0Service,
 		private readonly prismaService: PrismaService,
+		private readonly resendService: ResendService,
 		private readonly usersService: UsersService,
 	) {}
 
@@ -53,6 +55,8 @@ export class CustomersService {
 			verify_email: true,
 		});
 
+		// await this.resendService.emails.send({});
+		this.logger.log(`CUSTOMER's email updated successfully | ID: ${id}`);
 		return serializeProtectedUser(updatedCustomer);
 	}
 
@@ -88,6 +92,7 @@ export class CustomersService {
 			await this.auth0Service.users.delete(id);
 		});
 
+		// await this.resendService.emails.send({});
 		this.logger.log(`CUSTOMER deleted successfully | ID: ${id}`);
 	}
 
@@ -126,6 +131,7 @@ export class CustomersService {
 				return await this.auth0Service.users.update(id, { blocked });
 			});
 
+			// await this.resendService.emails.send({});
 			this.logger.log(`CUSTOMER banned successfully | ID: ${id}`);
 			return serializeProtectedUser(customer);
 		} else {
