@@ -1,8 +1,8 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { MenuCategoryDto } from './dto/menu-category.dto';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { MenuCategoryResponseDto } from './dto/menu-category-response.dto';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
+import { MenuCategoryDto } from './dto/menu-category.dto.js';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { MenuCategoryResponseDto } from './dto/menu-category-response.dto.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
 
 @Injectable()
 export class MenuCategoriesService {

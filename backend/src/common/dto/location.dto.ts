@@ -8,7 +8,7 @@ import {
 	MaxLength,
 	Min,
 } from 'class-validator';
-import { ToTrimmed } from '../decorators/transform.decorators';
+import { ToTrimmed } from '../decorators/transform.decorators.js';
 
 export class LocationDto {
 	@ToTrimmed()

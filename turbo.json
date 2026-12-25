@@ -13,12 +13,9 @@
 			"cache": false,
 			"persistent": true
 		},
-		"prod": {
+		"start:prod": {
 			"cache": false,
 			"persistent": true
-		},
-		"postinstall": {
-			"dependsOn": ["^postinstall"]
 		}
 	}
 }

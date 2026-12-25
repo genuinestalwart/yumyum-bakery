@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { RefundsController } from './refunds.controller';
-import { RefundsService } from './refunds.service';
+import { RefundsController } from './refunds.controller.js';
+import { RefundsService } from './refunds.service.js';
 
 describe('RefundsController', () => {
 	let controller: RefundsController;

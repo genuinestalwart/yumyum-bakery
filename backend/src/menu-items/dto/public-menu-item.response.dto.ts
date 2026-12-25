@@ -1,5 +1,5 @@
 import { ApiProperty, ApiResponseProperty } from '@nestjs/swagger';
-import { MenuCategoryResponseDto } from 'src/menu-categories/dto/menu-category-response.dto';
+import { MenuCategoryResponseDto } from 'src/menu-categories/dto/menu-category-response.dto.js';
 
 export class PublicMenuItemResponseDto {
 	categories: MenuCategoryResponseDto[];

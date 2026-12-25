@@ -3,12 +3,12 @@ import {
 	ConflictException,
 	Injectable,
 } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { CreateCartItemDto } from './dto/create-cart-item.dto';
-import { CartResponseDto } from './dto/cart-response.dto';
-import { include, serializeProtectedCart } from './cart.utils';
-import { UpdateCartItemDto } from './dto/update-cart-item.dto';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { CreateCartItemDto } from './dto/create-cart-item.dto.js';
+import { CartResponseDto } from './dto/cart-response.dto.js';
+import { include, serializeProtectedCart } from './cart.utils.js';
+import { UpdateCartItemDto } from './dto/update-cart-item.dto.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
 
 @Injectable()
 export class CartService {

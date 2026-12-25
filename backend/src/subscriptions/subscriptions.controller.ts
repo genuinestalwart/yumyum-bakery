@@ -9,26 +9,26 @@ import {
 	ParseUUIDPipe,
 	Query,
 } from '@nestjs/common';
-import { SubscriptionsService } from './services/subscriptions.service';
-import { CreateSubscriptionDto } from './dto/create-subscription.dto';
-import { Requester } from 'src/common/decorators/requester.decorator';
-import { type RequestedBy, ROLES } from 'src/common/types/roles.types';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { SubscriptionResponseDto } from './dto/subscription-response.dto';
-import { FindProtectedManySubscriptionsDto } from './dto/find-protected-many-subscriptions.dto';
+import { SubscriptionsService } from './services/subscriptions.service.js';
+import { CreateSubscriptionDto } from './dto/create-subscription.dto.js';
+import { Requester } from 'src/common/decorators/requester.decorator.js';
+import { type RequestedBy, ROLES } from 'src/common/types/roles.types.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
+import { SubscriptionResponseDto } from './dto/subscription-response.dto.js';
+import { FindProtectedManySubscriptionsDto } from './dto/find-protected-many-subscriptions.dto.js';
 import {
 	ApiPurgeResource,
 	ApiDeleteResource,
 	ApiGlobalErrors,
 	ApiUpdateResource,
-} from 'src/common/decorators/swagger.decorators';
+} from 'src/common/decorators/swagger.decorators.js';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
 	ApiCreateSubscriptionResource,
 	ApiFindProtectedManySubscriptionsResource,
 	ApiFindProtectedOneSubscriptionResource,
-} from './subscriptions.decorators';
-import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
+} from './subscriptions.decorators.js';
+import { UpdateSubscriptionDto } from './dto/update-subscription.dto.js';
 
 @ApiGlobalErrors()
 @ApiTags('Subscriptions')

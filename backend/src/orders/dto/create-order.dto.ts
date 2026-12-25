@@ -10,9 +10,9 @@ import {
 	Min,
 	ValidateNested,
 } from 'class-validator';
-import { OrderType } from 'prisma/generated/enums';
-import { ToTrimmedUpperCase } from 'src/common/decorators/transform.decorators';
-import { LocationDto } from 'src/common/dto/location.dto';
+import { OrderType } from 'prisma/generated/enums.js';
+import { ToTrimmedUpperCase } from 'src/common/decorators/transform.decorators.js';
+import { LocationDto } from 'src/common/dto/location.dto.js';
 
 export class OrderedItemDto {
 	@IsUUID()

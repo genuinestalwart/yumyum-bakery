@@ -4,24 +4,24 @@ import {
 	ForbiddenException,
 	Injectable,
 } from '@nestjs/common';
-import { Auth0Service } from 'src/auth0/auth0.service';
-import { FindProtectedManyUsersDto } from './dto/find-protected-many-users.dto';
-import { SORT_BY } from './users.types';
+import { Auth0Service } from 'src/auth0/auth0.service.js';
+import { FindProtectedManyUsersDto } from './dto/find-protected-many-users.dto.js';
+import { SORT_BY } from './users.types.js';
 import {
 	type RequestedBy,
 	ROLES,
 	ROLE_PREFIX,
 	type Role,
-} from 'src/common/types/roles.types';
-import { ProtectedUserResponseDto } from './dto/protected-user-response.dto';
-import { PublicUserResponseDto } from './dto/public-user-response.dto';
-import { UpdateUserProfileDto } from './dto/update-user-profile.dto';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { serializeProtectedUser, serializePublicUser } from './users.utils';
-import { createLogger } from 'src/common/utils/logger.util';
-import { FindPublicManyUsersDto } from './dto/find-public-many-users.dto';
-import { getSortOrder } from 'src/common/utils/sort-order.util';
-import { ENV } from 'src/config/env';
+} from 'src/common/types/roles.types.js';
+import { ProtectedUserResponseDto } from './dto/protected-user-response.dto.js';
+import { PublicUserResponseDto } from './dto/public-user-response.dto.js';
+import { UpdateUserProfileDto } from './dto/update-user-profile.dto.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
+import { serializeProtectedUser, serializePublicUser } from './users.utils.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
+import { FindPublicManyUsersDto } from './dto/find-public-many-users.dto.js';
+import { getSortOrder } from 'src/common/utils/sort-order.util.js';
+import { ENV } from 'src/config/env.js';
 
 @Injectable()
 export class UsersService {

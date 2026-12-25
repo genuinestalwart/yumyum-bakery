@@ -9,27 +9,27 @@ import {
 	ParseUUIDPipe,
 	Query,
 } from '@nestjs/common';
-import { MenuItemsService } from './menu-items.service';
-import { CreateMenuItemDto } from './dto/create-menu-item.dto';
-import { UpdateMenuItemDto } from './dto/update-menu-item.dto';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { ROLES } from 'src/common/types/roles.types';
-import { UpdateMenuItemStockDto } from './dto/update-menu-item-stock.dto';
-import { ProtectedMenuItemResponseDto } from './dto/protected-menu-item-response.dto';
-import { PublicMenuItemResponseDto } from './dto/public-menu-item.response.dto';
-import { FindPublicManyMenuItemsDto } from './dto/find-public-many-menu-items.dto';
-import { ApiCreateMenuItemResource } from './menu-items.decorators';
+import { MenuItemsService } from './menu-items.service.js';
+import { CreateMenuItemDto } from './dto/create-menu-item.dto.js';
+import { UpdateMenuItemDto } from './dto/update-menu-item.dto.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
+import { ROLES } from 'src/common/types/roles.types.js';
+import { UpdateMenuItemStockDto } from './dto/update-menu-item-stock.dto.js';
+import { ProtectedMenuItemResponseDto } from './dto/protected-menu-item-response.dto.js';
+import { PublicMenuItemResponseDto } from './dto/public-menu-item.response.dto.js';
+import { FindPublicManyMenuItemsDto } from './dto/find-public-many-menu-items.dto.js';
+import { ApiCreateMenuItemResource } from './menu-items.decorators.js';
 import {
 	ApiDeleteAndConflict,
 	ApiGlobalErrors,
 	ApiNotFoundAndOk,
 	ApiUpdateAndConflict,
-} from 'src/common/decorators/swagger.decorators';
+} from 'src/common/decorators/swagger.decorators.js';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ReviewsService } from 'src/reviews/reviews.service';
-import { FindPublicManyReviewsDto } from 'src/reviews/dto/find-public-many-reviews.dto';
-import { MenuItemReviewResponseDto } from 'src/reviews/dto/review-response.dto';
-import { ApplyDiscountDto } from './dto/apply-discount.dto';
+import { ReviewsService } from 'src/reviews/reviews.service.js';
+import { FindPublicManyReviewsDto } from 'src/reviews/dto/find-public-many-reviews.dto.js';
+import { MenuItemReviewResponseDto } from 'src/reviews/dto/review-response.dto.js';
+import { ApplyDiscountDto } from './dto/apply-discount.dto.js';
 
 @ApiGlobalErrors()
 @ApiTags('Menu Items')

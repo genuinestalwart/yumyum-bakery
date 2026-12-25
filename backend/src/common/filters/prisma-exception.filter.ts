@@ -5,10 +5,13 @@ import {
 	HttpStatus,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { Prisma } from 'prisma/generated/client';
-import { ErrorResponse } from '../types/errors.types';
-import { ERROR_MESSAGES, FALLBACK_ERROR } from '../constants/errors.constants';
-import { createLogger } from '../utils/logger.util';
+import { Prisma } from 'prisma/generated/client.js';
+import { ErrorResponse } from '../types/errors.types.js';
+import {
+	ERROR_MESSAGES,
+	FALLBACK_ERROR,
+} from '../constants/errors.constants.js';
+import { createLogger } from '../utils/logger.util.js';
 
 @Catch(
 	Prisma.PrismaClientInitializationError,

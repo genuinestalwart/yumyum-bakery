@@ -1,5 +1,5 @@
-import { Prisma } from 'prisma/generated/client';
-import { RefundResponseDto } from './dto/refund-response.dto';
+import { Prisma } from 'prisma/generated/client.js';
+import { RefundResponseDto } from './dto/refund-response.dto.js';
 
 export const serializeRefund = (
 	refund: Prisma.RefundGetPayload<{}>,

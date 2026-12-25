@@ -5,11 +5,11 @@ import {
 	UnauthorizedException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { ROLE_PREFIX, type Role } from '../types/roles.types';
+import { ROLE_PREFIX, type Role } from '../types/roles.types.js';
 import { auth } from 'express-oauth2-jwt-bearer';
-import { ERROR_MESSAGES } from '../constants/errors.constants';
-import { createLogger } from '../utils/logger.util';
-import { ENV } from 'src/config/env';
+import { ERROR_MESSAGES } from '../constants/errors.constants.js';
+import { createLogger } from '../utils/logger.util.js';
+import { ENV } from 'src/config/env.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {

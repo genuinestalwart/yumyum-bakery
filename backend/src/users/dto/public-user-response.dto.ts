@@ -1,5 +1,5 @@
 import { ApiResponseProperty } from '@nestjs/swagger';
-import { ROLES, type Role } from 'src/common/types/roles.types';
+import { ROLES, type Role } from 'src/common/types/roles.types.js';
 
 export class PublicUserResponseDto {
 	@ApiResponseProperty({ type: 'string' })

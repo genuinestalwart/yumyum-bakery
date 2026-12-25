@@ -8,17 +8,17 @@ import {
 	Delete,
 	ParseUUIDPipe,
 } from '@nestjs/common';
-import { MenuCategoriesService } from './menu-categories.service';
-import { MenuCategoryDto } from './dto/menu-category.dto';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { ROLES } from 'src/common/types/roles.types';
-import { MenuCategoryResponseDto } from './dto/menu-category-response.dto';
+import { MenuCategoriesService } from './menu-categories.service.js';
+import { MenuCategoryDto } from './dto/menu-category.dto.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
+import { ROLES } from 'src/common/types/roles.types.js';
+import { MenuCategoryResponseDto } from './dto/menu-category-response.dto.js';
 import {
 	ApiDeleteAndConflict,
 	ApiGlobalErrors,
 	ApiUpdateResource,
-} from 'src/common/decorators/swagger.decorators';
-import { ApiCreateMenuCategoryResource } from './menu-categories.decorators';
+} from 'src/common/decorators/swagger.decorators.js';
+import { ApiCreateMenuCategoryResource } from './menu-categories.decorators.js';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 @ApiGlobalErrors()

@@ -9,14 +9,14 @@ import {
 	IsString,
 	IsUUID,
 } from 'class-validator';
-import { ScheduleDay, ScheduleSlot } from 'prisma/generated/enums';
+import { ScheduleDay, ScheduleSlot } from 'prisma/generated/enums.js';
 import {
 	QueryToArray,
 	QueryToBoolean,
 	ToTrimmed,
 	ToTrimmedLowerCase,
-} from 'src/common/decorators/transform.decorators';
-import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types';
+} from 'src/common/decorators/transform.decorators.js';
+import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types.js';
 
 export class FindProtectedManySubscriptionsDto {
 	@ToTrimmed()

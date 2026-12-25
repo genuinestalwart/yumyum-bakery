@@ -1,5 +1,5 @@
 import { IsEmail, IsLowercase, MaxLength } from 'class-validator';
-import { ToTrimmedLowerCase } from 'src/common/decorators/transform.decorators';
+import { ToTrimmedLowerCase } from 'src/common/decorators/transform.decorators.js';
 
 export class UpdateCustomerEmailDto {
 	@ToTrimmedLowerCase()

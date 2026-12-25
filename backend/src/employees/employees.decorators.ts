@@ -1,6 +1,6 @@
-import { ApiCreateAndConflict } from 'src/common/decorators/swagger.decorators';
-import { ROLES } from 'src/common/types/roles.types';
-import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto';
+import { ApiCreateAndConflict } from 'src/common/decorators/swagger.decorators.js';
+import { ROLES } from 'src/common/types/roles.types.js';
+import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto.js';
 
 export const ApiCreateEmployeeResource = () =>
 	ApiCreateAndConflict({

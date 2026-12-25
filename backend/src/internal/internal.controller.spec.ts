@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { InternalController } from './internal.controller';
+import { InternalController } from './internal.controller.js';
 
 describe('InternalController', () => {
 	let controller: InternalController;

@@ -4,13 +4,17 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
-import { CreateOrderDto, OrderedItemDto } from '../dto/create-order.dto';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { OrderStatus, OrderType, PaymentStatus } from 'prisma/generated/enums';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { Prisma } from 'prisma/generated/client';
-import { SORT_BY } from '../orders.types';
-import { UsersService } from 'src/users/users.service';
+import { CreateOrderDto, OrderedItemDto } from '../dto/create-order.dto.js';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import {
+	OrderStatus,
+	OrderType,
+	PaymentStatus,
+} from 'prisma/generated/enums.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
+import { Prisma } from 'prisma/generated/client.js';
+import { SORT_BY } from '../orders.types.js';
+import { UsersService } from 'src/users/users.service.js';
 import {
 	calculatePrice,
 	firstAndLastStatuses,
@@ -18,14 +22,14 @@ import {
 	sanitizeOrderStatuses,
 	select,
 	serializeOrder,
-} from '../orders.utils';
-import { ROLES } from 'src/common/types/roles.types';
-import { FindProtectedManyOrdersDto } from '../dto/find-protected-many-orders.dto';
-import { toConditionalValue } from 'src/common/utils/conditional.util';
-import { getSortOrder } from 'src/common/utils/sort-order.util';
-import { createLogger } from 'src/common/utils/logger.util';
-import { OrderResponseDto } from '../dto/order-response.dto';
-import { MenuItemsService } from 'src/menu-items/menu-items.service';
+} from '../orders.utils.js';
+import { ROLES } from 'src/common/types/roles.types.js';
+import { FindProtectedManyOrdersDto } from '../dto/find-protected-many-orders.dto.js';
+import { toConditionalValue } from 'src/common/utils/conditional.util.js';
+import { getSortOrder } from 'src/common/utils/sort-order.util.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
+import { OrderResponseDto } from '../dto/order-response.dto.js';
+import { MenuItemsService } from 'src/menu-items/menu-items.service.js';
 const { DELIVERY, PICKUP, SUBSCRIPTION, WALK_IN } = OrderType;
 
 @Injectable()

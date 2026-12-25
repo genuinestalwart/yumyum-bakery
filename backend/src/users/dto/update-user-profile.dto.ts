@@ -5,7 +5,7 @@ import {
 	IsUrl,
 	MaxLength,
 } from 'class-validator';
-import { ToTrimmed } from 'src/common/decorators/transform.decorators';
+import { ToTrimmed } from 'src/common/decorators/transform.decorators.js';
 
 export class UpdateUserProfileDto {
 	@ToTrimmed()

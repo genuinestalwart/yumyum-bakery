@@ -9,8 +9,8 @@ import {
 import {
 	ToTrimmed,
 	ToTrimmedLowerCase,
-} from 'src/common/decorators/transform.decorators';
-import { ASSIGNABLE_ROLES, type AssignableRole } from '../employees.types';
+} from 'src/common/decorators/transform.decorators.js';
+import { ASSIGNABLE_ROLES, type AssignableRole } from '../employees.types.js';
 
 export class CreateEmployeeDto {
 	@ToTrimmedLowerCase()

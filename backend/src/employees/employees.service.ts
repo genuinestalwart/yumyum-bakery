@@ -3,23 +3,23 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
-import { CreateEmployeeDto } from './dto/create-employee.dto';
-import { UpdateEmployeeRoleDto } from './dto/update-employee-role.dto';
+import { CreateEmployeeDto } from './dto/create-employee.dto.js';
+import { UpdateEmployeeRoleDto } from './dto/update-employee-role.dto.js';
 import {
 	ROLES,
 	ROLE_IDS,
 	ROLE_PREFIX,
 	type Role,
-} from 'src/common/types/roles.types';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { Auth0Service } from 'src/auth0/auth0.service';
-import { UsersService } from 'src/users/users.service';
-import { serializeProtectedUser } from 'src/users/users.utils';
-import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto';
-import { createLogger } from 'src/common/utils/logger.util';
-import { checkIfHigherRole, generatePassword } from './employees.utils';
-import { ENV } from 'src/config/env';
-import { ResendService } from 'src/resend/resend.service';
+} from 'src/common/types/roles.types.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
+import { Auth0Service } from 'src/auth0/auth0.service.js';
+import { UsersService } from 'src/users/users.service.js';
+import { serializeProtectedUser } from 'src/users/users.utils.js';
+import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
+import { checkIfHigherRole, generatePassword } from './employees.utils.js';
+import { ENV } from 'src/config/env.js';
+import { ResendService } from 'src/resend/resend.service.js';
 
 @Injectable()
 export class EmployeesService {

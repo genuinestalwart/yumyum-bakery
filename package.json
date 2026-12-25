@@ -12,24 +12,20 @@
 	"license": "UNLICENSED",
 	"scripts": {
 		"build": "turbo run build",
+		"format": "prettier \"**/*.{ts,js,vue,json,prisma,md}\" --write",
 		"start": "turbo run start",
 		"start:dev": "turbo run start:dev",
-		"prod": "turbo run prod",
-		"format": "prettier \"**/*.{ts,js,vue,json,prisma,md}\" --write"
+		"start:prod": "turbo run prod"
 	},
 	"devDependencies": {
-		"eslint-config-prettier": "^10.2.0",
-		"eslint-plugin-prettier": "^5.5.7",
 		"prettier": "^3.10.3",
 		"prettier-plugin-prisma": "^5.0.0",
 		"turbo": "^2.11.17"
 	},
 	"allowScripts": {
-		"@scarf/scarf": true,
-		"unrs-resolver": true,
-		"esbuild": true,
-		"@prisma/engines": true,
-		"prisma": true,
-		"@parcel/watcher": true
+		"@scarf/scarf@1.4.0": true,
+		"esbuild@0.28.2": true,
+		"@prisma/engines@7.10.1": true,
+		"prisma@7.10.1": true
 	}
 }

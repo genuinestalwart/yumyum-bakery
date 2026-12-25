@@ -3,18 +3,18 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
-import { UpdateCustomerEmailDto } from './dto/update-customer-email.dto';
-import { Auth0Service } from 'src/auth0/auth0.service';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { UsersService } from 'src/users/users.service';
-import { ROLES } from 'src/common/types/roles.types';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { Prisma } from 'prisma/generated/client';
-import { serializeProtectedUser } from 'src/users/users.utils';
-import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto';
-import { createLogger } from 'src/common/utils/logger.util';
-import { activeStatuses } from './customers.utils';
-import { ResendService } from 'src/resend/resend.service';
+import { UpdateCustomerEmailDto } from './dto/update-customer-email.dto.js';
+import { Auth0Service } from 'src/auth0/auth0.service.js';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { UsersService } from 'src/users/users.service.js';
+import { ROLES } from 'src/common/types/roles.types.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
+import { Prisma } from 'prisma/generated/client.js';
+import { serializeProtectedUser } from 'src/users/users.utils.js';
+import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
+import { activeStatuses } from './customers.utils.js';
+import { ResendService } from 'src/resend/resend.service.js';
 
 @Injectable()
 export class CustomersService {

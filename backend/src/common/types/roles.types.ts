@@ -1,4 +1,4 @@
-import { ENV } from 'src/config/env';
+import { ENV } from 'src/config/env.js';
 
 export const ROLES = {
 	ADMIN: 'admin',

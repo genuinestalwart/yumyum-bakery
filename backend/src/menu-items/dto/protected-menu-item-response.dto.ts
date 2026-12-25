@@ -1,5 +1,5 @@
 import { ApiProperty, ApiResponseProperty, OmitType } from '@nestjs/swagger';
-import { PublicMenuItemResponseDto } from './public-menu-item.response.dto';
+import { PublicMenuItemResponseDto } from './public-menu-item.response.dto.js';
 
 export class ProtectedMenuItemResponseDto extends OmitType(
 	PublicMenuItemResponseDto,

@@ -1,17 +1,17 @@
 import { Controller, Post, Body, Patch, Param } from '@nestjs/common';
-import { EmployeesService } from './employees.service';
-import { CreateEmployeeDto } from './dto/create-employee.dto';
-import { Requester } from 'src/common/decorators/requester.decorator';
-import { ROLES, type RequestedBy } from 'src/common/types/roles.types';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { ApiCreateEmployeeResource } from './employees.decorators';
-import { UpdateEmployeeRoleDto } from './dto/update-employee-role.dto';
-import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto';
+import { EmployeesService } from './employees.service.js';
+import { CreateEmployeeDto } from './dto/create-employee.dto.js';
+import { Requester } from 'src/common/decorators/requester.decorator.js';
+import { ROLES, type RequestedBy } from 'src/common/types/roles.types.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
+import { ApiCreateEmployeeResource } from './employees.decorators.js';
+import { UpdateEmployeeRoleDto } from './dto/update-employee-role.dto.js';
+import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto.js';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
 	ApiGlobalErrors,
 	ApiUpdateResource,
-} from 'src/common/decorators/swagger.decorators';
+} from 'src/common/decorators/swagger.decorators.js';
 
 @ApiGlobalErrors()
 @ApiTags('Employees')

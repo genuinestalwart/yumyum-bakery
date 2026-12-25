@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Resend } from 'resend';
-import { ENV } from 'src/config/env';
+import { ENV } from 'src/config/env.js';
 
 @Injectable()
 export class ResendService {

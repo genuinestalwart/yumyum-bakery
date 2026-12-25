@@ -1,18 +1,18 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
 import {
 	ApiGlobalErrors,
 	ApiProtectedManyResource,
 	ApiProtectedOneResource,
-} from 'src/common/decorators/swagger.decorators';
-import { ROLES } from 'src/common/types/roles.types';
-import { FindProtectedManyMenuItemsDto } from 'src/menu-items/dto/find-protected-many-menu-items.dto';
-import { ProtectedMenuItemResponseDto } from 'src/menu-items/dto/protected-menu-item-response.dto';
-import { MenuItemsService } from 'src/menu-items/menu-items.service';
-import { FindProtectedManyUsersDto } from 'src/users/dto/find-protected-many-users.dto';
-import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto';
-import { UsersService } from 'src/users/users.service';
+} from 'src/common/decorators/swagger.decorators.js';
+import { ROLES } from 'src/common/types/roles.types.js';
+import { FindProtectedManyMenuItemsDto } from 'src/menu-items/dto/find-protected-many-menu-items.dto.js';
+import { ProtectedMenuItemResponseDto } from 'src/menu-items/dto/protected-menu-item-response.dto.js';
+import { MenuItemsService } from 'src/menu-items/menu-items.service.js';
+import { FindProtectedManyUsersDto } from 'src/users/dto/find-protected-many-users.dto.js';
+import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto.js';
+import { UsersService } from 'src/users/users.service.js';
 
 @ApiGlobalErrors()
 @ApiTags('Internal')

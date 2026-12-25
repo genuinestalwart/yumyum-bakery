@@ -17,14 +17,14 @@ import {
 	QueryToArray,
 	ToTrimmed,
 	ToTrimmedUpperCase,
-} from 'src/common/decorators/transform.decorators';
-import { SORT_BY, type SortBy } from '../refunds.types';
-import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types';
+} from 'src/common/decorators/transform.decorators.js';
+import { SORT_BY, type SortBy } from '../refunds.types.js';
+import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types.js';
 import {
 	REGEX_MAX_PRICE,
 	REGEX_MIN_PRICE,
-} from 'src/common/constants/regex.constants';
-import { RefundStatus } from 'prisma/generated/enums';
+} from 'src/common/constants/regex.constants.js';
+import { RefundStatus } from 'prisma/generated/enums.js';
 
 export class FindProtectedManyRefundsDto {
 	@IsOptional()

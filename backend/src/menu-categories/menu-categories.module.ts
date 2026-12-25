@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { MenuCategoriesService } from './menu-categories.service';
-import { MenuCategoriesController } from './menu-categories.controller';
-import { PrismaModule } from 'src/prisma/prisma.module';
+import { MenuCategoriesService } from './menu-categories.service.js';
+import { MenuCategoriesController } from './menu-categories.controller.js';
+import { PrismaModule } from 'src/prisma/prisma.module.js';
 
 @Module({
 	controllers: [MenuCategoriesController],

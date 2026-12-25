@@ -8,21 +8,21 @@ import {
 	ParseUUIDPipe,
 	Patch,
 } from '@nestjs/common';
-import { RefundsService } from './refunds.service';
-import { CreateRefundDto } from './dto/create-refund.dto';
-import { RefundResponseDto } from './dto/refund-response.dto';
-import { FindProtectedManyRefundsDto } from './dto/find-protected-many-refunds.dto';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { ROLES } from 'src/common/types/roles.types';
+import { RefundsService } from './refunds.service.js';
+import { CreateRefundDto } from './dto/create-refund.dto.js';
+import { RefundResponseDto } from './dto/refund-response.dto.js';
+import { FindProtectedManyRefundsDto } from './dto/find-protected-many-refunds.dto.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
+import { ROLES } from 'src/common/types/roles.types.js';
 import {
 	ApiGlobalErrors,
 	ApiProtectedManyResource,
 	ApiProtectedOneResource,
 	ApiUpdateResource,
-} from 'src/common/decorators/swagger.decorators';
+} from 'src/common/decorators/swagger.decorators.js';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiCreateRefundResource } from './refunds.decorators';
-import { UpdateRefundStatusDto } from './dto/update-refund-status.dto';
+import { ApiCreateRefundResource } from './refunds.decorators.js';
+import { UpdateRefundStatusDto } from './dto/update-refund-status.dto.js';
 
 @ApiGlobalErrors()
 @ApiTags('Refunds')

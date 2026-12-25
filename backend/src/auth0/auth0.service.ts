@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ManagementClient } from 'auth0';
-import { ENV } from 'src/config/env';
+import { ENV } from 'src/config/env.js';
 
 @Injectable()
 export class Auth0Service {

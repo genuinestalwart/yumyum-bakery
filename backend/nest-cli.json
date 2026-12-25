@@ -5,10 +5,7 @@
 	"compilerOptions": {
 		"deleteOutDir": true,
 		"plugins": [
-			{
-				"name": "@nestjs/swagger",
-				"options": { "classValidatorShim": true }
-			}
+			{ "name": "@nestjs/swagger", "options": { "classValidatorShim": true } }
 		]
 	}
 }

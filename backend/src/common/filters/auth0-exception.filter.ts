@@ -6,9 +6,12 @@ import {
 } from '@nestjs/common';
 import { ManagementError } from 'auth0';
 import type { Response } from 'express';
-import { ErrorResponse } from '../types/errors.types';
-import { ERROR_MESSAGES, FALLBACK_ERROR } from '../constants/errors.constants';
-import { createLogger } from '../utils/logger.util';
+import { ErrorResponse } from '../types/errors.types.js';
+import {
+	ERROR_MESSAGES,
+	FALLBACK_ERROR,
+} from '../constants/errors.constants.js';
+import { createLogger } from '../utils/logger.util.js';
 
 @Catch(ManagementError)
 export class Auth0ExceptionFilter implements ExceptionFilter {

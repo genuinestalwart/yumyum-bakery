@@ -4,19 +4,19 @@ import {
 	ForbiddenException,
 	Injectable,
 } from '@nestjs/common';
-import { CreateReviewDto } from './dto/create-review.dto';
-import { UpdateReviewDto } from './dto/update-review.dto';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { FindPublicManyReviewsDto } from './dto/find-public-many-reviews.dto';
-import { OrderStatus } from 'prisma/generated/enums';
+import { CreateReviewDto } from './dto/create-review.dto.js';
+import { UpdateReviewDto } from './dto/update-review.dto.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { FindPublicManyReviewsDto } from './dto/find-public-many-reviews.dto.js';
+import { OrderStatus } from 'prisma/generated/enums.js';
 import {
 	ReviewOfCustomerResponseDto,
 	MenuItemReviewResponseDto,
 	ReviewResponseDto,
-} from './dto/review-response.dto';
-import { Prisma } from 'prisma/generated/client';
-import { getSortOrder } from 'src/common/utils/sort-order.util';
+} from './dto/review-response.dto.js';
+import { Prisma } from 'prisma/generated/client.js';
+import { getSortOrder } from 'src/common/utils/sort-order.util.js';
 
 @Injectable()
 export class ReviewsService {

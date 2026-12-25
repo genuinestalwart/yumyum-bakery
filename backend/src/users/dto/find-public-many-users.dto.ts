@@ -7,7 +7,7 @@ import {
 	IsString,
 	Min,
 } from 'class-validator';
-import { QueryToArray } from 'src/common/decorators/transform.decorators';
+import { QueryToArray } from 'src/common/decorators/transform.decorators.js';
 
 export class FindPublicManyUsersDto {
 	@Type(() => Number)

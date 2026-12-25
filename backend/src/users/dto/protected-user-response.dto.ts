@@ -1,4 +1,4 @@
-import { PublicUserResponseDto } from './public-user-response.dto';
+import { PublicUserResponseDto } from './public-user-response.dto.js';
 import { ApiProperty, ApiResponseProperty } from '@nestjs/swagger';
 
 export class ProtectedUserIdentityDto {

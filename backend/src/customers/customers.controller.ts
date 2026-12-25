@@ -8,12 +8,12 @@ import {
 	Get,
 	Post,
 } from '@nestjs/common';
-import { CustomersService } from './customers.service';
-import { UpdateCustomerEmailDto } from './dto/update-customer-email.dto';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { ROLES, type RequestedBy } from 'src/common/types/roles.types';
-import { Requester } from 'src/common/decorators/requester.decorator';
-import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto';
+import { CustomersService } from './customers.service.js';
+import { UpdateCustomerEmailDto } from './dto/update-customer-email.dto.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
+import { ROLES, type RequestedBy } from 'src/common/types/roles.types.js';
+import { Requester } from 'src/common/decorators/requester.decorator.js';
+import { ProtectedUserResponseDto } from 'src/users/dto/protected-user-response.dto.js';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
 	ApiDeleteAndConflict,
@@ -21,10 +21,10 @@ import {
 	ApiPostActionResource,
 	ApiProtectedManyResource,
 	ApiUpdateResource,
-} from 'src/common/decorators/swagger.decorators';
-import { ReviewsService } from 'src/reviews/reviews.service';
-import { FindPublicManyReviewsDto } from 'src/reviews/dto/find-public-many-reviews.dto';
-import { ReviewOfCustomerResponseDto } from 'src/reviews/dto/review-response.dto';
+} from 'src/common/decorators/swagger.decorators.js';
+import { ReviewsService } from 'src/reviews/reviews.service.js';
+import { FindPublicManyReviewsDto } from 'src/reviews/dto/find-public-many-reviews.dto.js';
+import { ReviewOfCustomerResponseDto } from 'src/reviews/dto/review-response.dto.js';
 
 @ApiGlobalErrors()
 @ApiTags('Customers')

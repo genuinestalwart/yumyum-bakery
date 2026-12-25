@@ -8,30 +8,30 @@ import {
 	Query,
 	ParseUUIDPipe,
 } from '@nestjs/common';
-import { OrdersService } from './services/orders.service';
-import { StatusesService } from './services/statuses.service';
-import { CreateOrderDto } from './dto/create-order.dto';
-import { Requester } from 'src/common/decorators/requester.decorator';
-import { ROLES, type RequestedBy } from 'src/common/types/roles.types';
-import { OrderStatus } from 'prisma/generated/enums';
+import { OrdersService } from './services/orders.service.js';
+import { StatusesService } from './services/statuses.service.js';
+import { CreateOrderDto } from './dto/create-order.dto.js';
+import { Requester } from 'src/common/decorators/requester.decorator.js';
+import { ROLES, type RequestedBy } from 'src/common/types/roles.types.js';
+import { OrderStatus } from 'prisma/generated/enums.js';
 import {
 	ApiGlobalErrors,
 	ApiUpdateAndConflict,
-} from 'src/common/decorators/swagger.decorators';
+} from 'src/common/decorators/swagger.decorators.js';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
 	ApiCheckoutResource,
 	ApiCreateOrderResource,
 	ApiFindProtectedManyOrdersResource,
 	ApiFindProtectedOneOrderResource,
-} from './orders.decorators';
-import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { AssignRiderDto } from './dto/assign-rider.dto';
-import { FinishOrderDto } from './dto/finish-order.dto';
-import { FindProtectedManyOrdersDto } from './dto/find-protected-many-orders.dto';
-import { PaymentService } from './services/payment.service';
-import { OrderResponseDto } from './dto/order-response.dto';
+} from './orders.decorators.js';
+import { UpdateOrderStatusDto } from './dto/update-order-status.dto.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
+import { AssignRiderDto } from './dto/assign-rider.dto.js';
+import { FinishOrderDto } from './dto/finish-order.dto.js';
+import { FindProtectedManyOrdersDto } from './dto/find-protected-many-orders.dto.js';
+import { PaymentService } from './services/payment.service.js';
+import { OrderResponseDto } from './dto/order-response.dto.js';
 
 @ApiGlobalErrors()
 @ApiTags('Orders')
