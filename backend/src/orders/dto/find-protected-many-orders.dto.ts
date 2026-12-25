@@ -15,24 +15,24 @@ import {
 	Max,
 	Min,
 } from 'class-validator';
-import { OrderType } from 'prisma/generated/enums';
+import { OrderType } from 'prisma/generated/enums.js';
 import {
 	REGEX_MAX_PRICE,
 	REGEX_MIN_PRICE,
-} from 'src/common/constants/regex.constants';
+} from 'src/common/constants/regex.constants.js';
 import {
 	QueryToArray,
 	QueryToBoolean,
 	ToTrimmed,
 	ToTrimmedUpperCase,
-} from 'src/common/decorators/transform.decorators';
-import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types';
+} from 'src/common/decorators/transform.decorators.js';
+import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types.js';
 import {
 	QUERY_STATUSES,
 	type QueryStatus,
 	SORT_BY,
 	type SortBy,
-} from '../orders.types';
+} from '../orders.types.js';
 
 export class FindProtectedManyOrdersDto {
 	@ToTrimmed()

@@ -1,7 +1,7 @@
-import { Prisma } from 'prisma/generated/client';
-import { OrderStatus, OrderType } from 'prisma/generated/enums';
-import { QUERY_STATUSES, type QueryStatus } from './orders.types';
-import { OrderResponseDto } from './dto/order-response.dto';
+import { Prisma } from 'prisma/generated/client.js';
+import { OrderStatus, OrderType } from 'prisma/generated/enums.js';
+import { QUERY_STATUSES, type QueryStatus } from './orders.types.js';
+import { OrderResponseDto } from './dto/order-response.dto.js';
 const { DELIVERY, PICKUP, SUBSCRIPTION, WALK_IN } = OrderType;
 
 const {

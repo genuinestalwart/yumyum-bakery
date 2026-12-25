@@ -1,15 +1,15 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import Stripe from 'stripe';
-import { ENV } from 'src/config/env';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { createLogger } from 'src/common/utils/logger.util';
+import { ENV } from 'src/config/env.js';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
 import {
 	PaymentMethod,
 	PaymentStatus,
 	RefundStatus,
-} from 'prisma/generated/enums';
-import { ResendService } from 'src/resend/resend.service';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
+} from 'prisma/generated/enums.js';
+import { ResendService } from 'src/resend/resend.service.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
 
 @Injectable()
 export class StripeService {

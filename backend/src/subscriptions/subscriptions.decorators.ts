@@ -1,12 +1,12 @@
 import { applyDecorators } from '@nestjs/common';
-import { SubscriptionResponseDto } from './dto/subscription-response.dto';
+import { SubscriptionResponseDto } from './dto/subscription-response.dto.js';
 import {
 	ApiCreateResource,
 	ApiNotFoundAndOk,
-} from 'src/common/decorators/swagger.decorators';
-import { ROLES } from 'src/common/types/roles.types';
+} from 'src/common/decorators/swagger.decorators.js';
+import { ROLES } from 'src/common/types/roles.types.js';
 import { ApiOkResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
 
 export const ApiCreateSubscriptionResource = () =>
 	ApiCreateResource({

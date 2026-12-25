@@ -5,8 +5,8 @@ import {
 	Matches,
 	MaxLength,
 } from 'class-validator';
-import { REGEX_MIN_PRICE } from 'src/common/constants/regex.constants';
-import { ToTrimmed } from 'src/common/decorators/transform.decorators';
+import { REGEX_MIN_PRICE } from 'src/common/constants/regex.constants.js';
+import { ToTrimmed } from 'src/common/decorators/transform.decorators.js';
 
 export class CreateRefundDto {
 	@IsString()

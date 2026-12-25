@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MenuCategoriesController } from './menu-categories.controller';
-import { MenuCategoriesService } from './menu-categories.service';
+import { MenuCategoriesController } from './menu-categories.controller.js';
+import { MenuCategoriesService } from './menu-categories.service.js';
 
 describe('MenuCategoriesController', () => {
 	let controller: MenuCategoriesController;

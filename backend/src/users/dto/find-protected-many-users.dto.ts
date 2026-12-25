@@ -7,15 +7,15 @@ import {
 	IsString,
 	Min,
 } from 'class-validator';
-import { ROLES, type Role } from 'src/common/types/roles.types';
-import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types';
-import { SORT_BY, type SortBy } from '../users.types';
+import { ROLES, type Role } from 'src/common/types/roles.types.js';
+import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types.js';
+import { SORT_BY, type SortBy } from '../users.types.js';
 import {
 	QueryToBoolean,
 	ToTrimmed,
 	ToTrimmedLowerCase,
 	ToTrimmedUpperCase,
-} from 'src/common/decorators/transform.decorators';
+} from 'src/common/decorators/transform.decorators.js';
 
 export class FindProtectedManyUsersDto {
 	@QueryToBoolean()

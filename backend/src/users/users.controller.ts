@@ -1,18 +1,18 @@
 import { Controller, Get, Body, Patch, Param, Query } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { Requester } from 'src/common/decorators/requester.decorator';
-import { type RequestedBy, ROLES } from 'src/common/types/roles.types';
-import { ApiProtectedUserResource } from './users.decorators';
+import { UsersService } from './users.service.js';
+import { Requester } from 'src/common/decorators/requester.decorator.js';
+import { type RequestedBy, ROLES } from 'src/common/types/roles.types.js';
+import { ApiProtectedUserResource } from './users.decorators.js';
 import {
 	ApiGlobalErrors,
 	ApiNotFoundAndOk,
-} from 'src/common/decorators/swagger.decorators';
-import { ProtectedUserResponseDto } from './dto/protected-user-response.dto';
-import { PublicUserResponseDto } from './dto/public-user-response.dto';
-import { UpdateUserProfileDto } from './dto/update-user-profile.dto';
+} from 'src/common/decorators/swagger.decorators.js';
+import { ProtectedUserResponseDto } from './dto/protected-user-response.dto.js';
+import { PublicUserResponseDto } from './dto/public-user-response.dto.js';
+import { UpdateUserProfileDto } from './dto/update-user-profile.dto.js';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { FindPublicManyUsersDto } from './dto/find-public-many-users.dto';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
+import { FindPublicManyUsersDto } from './dto/find-public-many-users.dto.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
 
 @ApiGlobalErrors()
 @ApiTags('Users')

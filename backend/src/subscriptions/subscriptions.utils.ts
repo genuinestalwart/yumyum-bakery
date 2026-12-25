@@ -1,7 +1,7 @@
-import { Prisma } from 'prisma/generated/client';
-import { SubscriptionResponseDto } from './dto/subscription-response.dto';
+import { Prisma } from 'prisma/generated/client.js';
+import { SubscriptionResponseDto } from './dto/subscription-response.dto.js';
 import { CronOptions } from '@nestjs/schedule';
-import { ENV } from 'src/config/env';
+import { ENV } from 'src/config/env.js';
 
 export const cronOptions: CronOptions = {
 	disabled: !ENV.SCHEDULE_ORDERS,

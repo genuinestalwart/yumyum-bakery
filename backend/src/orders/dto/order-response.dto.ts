@@ -4,11 +4,11 @@ import {
 	OrderType,
 	PaymentMethod,
 	PaymentStatus,
-} from 'prisma/generated/enums';
-import { REGEX_VERIFICATION_CODE } from 'src/common/constants/regex.constants';
-import { LocationResponseDto } from 'src/common/dto/location-response.dto';
-import { OrderRefundResponseDto } from 'src/refunds/dto/refund-response.dto';
-import { OrderReviewResponseDto } from 'src/reviews/dto/review-response.dto';
+} from 'prisma/generated/enums.js';
+import { REGEX_VERIFICATION_CODE } from 'src/common/constants/regex.constants.js';
+import { LocationResponseDto } from 'src/common/dto/location-response.dto.js';
+import { OrderRefundResponseDto } from 'src/refunds/dto/refund-response.dto.js';
+import { OrderReviewResponseDto } from 'src/reviews/dto/review-response.dto.js';
 
 export class OrderedItemResponseDto {
 	@ApiResponseProperty({ format: 'uuid' })

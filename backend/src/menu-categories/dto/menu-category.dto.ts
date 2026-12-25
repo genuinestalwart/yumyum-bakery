@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
-import { BodyToCategoryName } from 'src/common/decorators/transform.decorators';
-import { REGEX_KEBAB_CASE } from 'src/common/constants/regex.constants';
+import { BodyToCategoryName } from 'src/common/decorators/transform.decorators.js';
+import { REGEX_KEBAB_CASE } from 'src/common/constants/regex.constants.js';
 
 export class MenuCategoryDto {
 	@ApiProperty({ example: 'kebab-case' })

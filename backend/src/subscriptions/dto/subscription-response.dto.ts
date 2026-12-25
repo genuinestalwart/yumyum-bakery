@@ -1,7 +1,7 @@
 import { ApiProperty, ApiResponseProperty, OmitType } from '@nestjs/swagger';
-import { ScheduleDay, ScheduleSlot } from 'prisma/generated/enums';
-import { LocationResponseDto } from 'src/common/dto/location-response.dto';
-import { OrderedItemResponseDto } from 'src/orders/dto/order-response.dto';
+import { ScheduleDay, ScheduleSlot } from 'prisma/generated/enums.js';
+import { LocationResponseDto } from 'src/common/dto/location-response.dto.js';
+import { OrderedItemResponseDto } from 'src/orders/dto/order-response.dto.js';
 
 export class SubscriptionItemResponseDto extends OmitType(
 	OrderedItemResponseDto,

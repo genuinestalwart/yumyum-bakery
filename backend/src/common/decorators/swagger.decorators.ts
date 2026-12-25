@@ -11,7 +11,7 @@ import {
 	ApiResponseNoStatusOptions,
 	ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ERROR_MESSAGES } from '../constants/errors.constants';
+import { ERROR_MESSAGES } from '../constants/errors.constants.js';
 
 export const ApiGlobalErrors = () => {
 	return applyDecorators(

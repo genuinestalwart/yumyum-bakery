@@ -1,23 +1,23 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { Auth0Module } from './auth0/auth0.module';
-import { CartModule } from './cart/cart.module';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { Auth0Module } from './auth0/auth0.module.js';
+import { CartModule } from './cart/cart.module.js';
 import { ConfigModule } from '@nestjs/config';
-import { CustomersModule } from './customers/customers.module';
-import { EmployeesModule } from './employees/employees.module';
-import { InternalModule } from './internal/internal.module';
-import { MenuCategoriesModule } from './menu-categories/menu-categories.module';
-import { MenuItemsModule } from './menu-items/menu-items.module';
-import { OrdersModule } from './orders/orders.module';
-import { PrismaModule } from './prisma/prisma.module';
-import { RefundsModule } from './refunds/refunds.module';
-import { ResendModule } from './resend/resend.module';
-import { ReviewsModule } from './reviews/reviews.module';
+import { CustomersModule } from './customers/customers.module.js';
+import { EmployeesModule } from './employees/employees.module.js';
+import { InternalModule } from './internal/internal.module.js';
+import { MenuCategoriesModule } from './menu-categories/menu-categories.module.js';
+import { MenuItemsModule } from './menu-items/menu-items.module.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { RefundsModule } from './refunds/refunds.module.js';
+import { ResendModule } from './resend/resend.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
-import { StripeModule } from './stripe/stripe.module';
-import { SubscriptionsModule } from './subscriptions/subscriptions.module';
-import { UsersModule } from './users/users.module';
+import { StripeModule } from './stripe/stripe.module.js';
+import { SubscriptionsModule } from './subscriptions/subscriptions.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
 	imports: [

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiResponseProperty } from '@nestjs/swagger';
-import { REGEX_KEBAB_CASE } from 'src/common/constants/regex.constants';
+import { REGEX_KEBAB_CASE } from 'src/common/constants/regex.constants.js';
 
 export class MenuCategoryResponseDto {
 	@ApiResponseProperty({ format: 'uuid' })

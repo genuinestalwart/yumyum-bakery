@@ -8,16 +8,16 @@ import {
 import {
 	CreateSubscriptionDto,
 	SubscriptionItemDto,
-} from '../dto/create-subscription.dto';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { SubscriptionResponseDto } from '../dto/subscription-response.dto';
-import { include, serializeSubscription } from '../subscriptions.utils';
-import { Prisma } from 'prisma/generated/client';
-import { FindProtectedManySubscriptionsDto } from '../dto/find-protected-many-subscriptions.dto';
-import { getSortOrder } from 'src/common/utils/sort-order.util';
-import { UpdateSubscriptionDto } from '../dto/update-subscription.dto';
-import { UsersService } from 'src/users/users.service';
+} from '../dto/create-subscription.dto.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { SubscriptionResponseDto } from '../dto/subscription-response.dto.js';
+import { include, serializeSubscription } from '../subscriptions.utils.js';
+import { Prisma } from 'prisma/generated/client.js';
+import { FindProtectedManySubscriptionsDto } from '../dto/find-protected-many-subscriptions.dto.js';
+import { getSortOrder } from 'src/common/utils/sort-order.util.js';
+import { UpdateSubscriptionDto } from '../dto/update-subscription.dto.js';
+import { UsersService } from 'src/users/users.service.js';
 
 @Injectable()
 export class SubscriptionsService {

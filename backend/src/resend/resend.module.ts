@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ResendService } from './resend.service';
+import { ResendService } from './resend.service.js';
 
 @Module({
 	exports: [ResendService],

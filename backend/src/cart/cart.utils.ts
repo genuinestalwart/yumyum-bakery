@@ -1,5 +1,5 @@
-import { Prisma } from 'prisma/generated/client';
-import { CartResponseDto } from './dto/cart-response.dto';
+import { Prisma } from 'prisma/generated/client.js';
+import { CartResponseDto } from './dto/cart-response.dto.js';
 
 const select = {
 	archivedAt: true,

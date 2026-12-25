@@ -1,5 +1,5 @@
 import { ApiProperty, ApiResponseProperty, OmitType } from '@nestjs/swagger';
-import { RefundStatus } from 'prisma/generated/enums';
+import { RefundStatus } from 'prisma/generated/enums.js';
 
 export class RefundResponseDto {
 	@ApiResponseProperty({ type: 'string' })

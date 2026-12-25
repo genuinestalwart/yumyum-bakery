@@ -7,12 +7,12 @@ import {
 	Matches,
 	MaxLength,
 } from 'class-validator';
-import { REGEX_KEBAB_CASE } from 'src/common/constants/regex.constants';
+import { REGEX_KEBAB_CASE } from 'src/common/constants/regex.constants.js';
 import {
 	QueryToCategoryNames,
 	QueryToBoolean,
 	ToTrimmed,
-} from 'src/common/decorators/transform.decorators';
+} from 'src/common/decorators/transform.decorators.js';
 
 export class FindManyMenuItemsDto {
 	@QueryToCategoryNames()

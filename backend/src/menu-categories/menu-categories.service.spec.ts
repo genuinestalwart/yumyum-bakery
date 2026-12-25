@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MenuCategoriesService } from './menu-categories.service';
+import { MenuCategoriesService } from './menu-categories.service.js';
 
 describe('MenuCategoriesService', () => {
 	let service: MenuCategoriesService;

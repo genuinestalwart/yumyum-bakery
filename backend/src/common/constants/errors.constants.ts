@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { ErrorResponse } from '../types/errors.types';
+import { ErrorResponse } from '../types/errors.types.js';
 
 export const ERROR_MESSAGES = {
 	BAD_REQUEST: 'Invalid data provided.',

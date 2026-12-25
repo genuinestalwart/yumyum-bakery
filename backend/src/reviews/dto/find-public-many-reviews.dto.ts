@@ -1,6 +1,6 @@
 import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
-import { ToTrimmedUpperCase } from 'src/common/decorators/transform.decorators';
-import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types';
+import { ToTrimmedUpperCase } from 'src/common/decorators/transform.decorators.js';
+import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types.js';
 import { Type } from 'class-transformer';
 
 export class FindPublicManyReviewsDto {

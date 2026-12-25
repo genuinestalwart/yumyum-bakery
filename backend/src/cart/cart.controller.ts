@@ -8,22 +8,22 @@ import {
 	Delete,
 	ParseUUIDPipe,
 } from '@nestjs/common';
-import { CartService } from './cart.service';
-import { CreateCartItemDto } from './dto/create-cart-item.dto';
-import { UpdateCartItemDto } from './dto/update-cart-item.dto';
+import { CartService } from './cart.service.js';
+import { CreateCartItemDto } from './dto/create-cart-item.dto.js';
+import { UpdateCartItemDto } from './dto/update-cart-item.dto.js';
 import {
 	ApiPurgeResource,
 	ApiDeleteResource,
 	ApiGlobalErrors,
 	ApiProtectedManyResource,
 	ApiUpdateAndConflict,
-} from 'src/common/decorators/swagger.decorators';
+} from 'src/common/decorators/swagger.decorators.js';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Requester } from 'src/common/decorators/requester.decorator';
-import { ROLES, type RequestedBy } from 'src/common/types/roles.types';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { CartResponseDto } from './dto/cart-response.dto';
-import { ApiCreateCartResource } from './cart.decorators';
+import { Requester } from 'src/common/decorators/requester.decorator.js';
+import { ROLES, type RequestedBy } from 'src/common/types/roles.types.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
+import { CartResponseDto } from './dto/cart-response.dto.js';
+import { ApiCreateCartResource } from './cart.decorators.js';
 
 @ApiGlobalErrors()
 @ApiTags('Cart')

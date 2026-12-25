@@ -8,9 +8,9 @@ import {
 import { Observable } from 'rxjs';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import type { Role } from '../types/roles.types';
-import { ERROR_MESSAGES } from '../constants/errors.constants';
-import { createLogger } from '../utils/logger.util';
+import type { Role } from '../types/roles.types.js';
+import { ERROR_MESSAGES } from '../constants/errors.constants.js';
+import { createLogger } from '../utils/logger.util.js';
 
 @Injectable()
 export class RolesGuard implements CanActivate {

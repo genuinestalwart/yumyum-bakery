@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { Auth0Service } from './auth0.service';
+import { Auth0Service } from './auth0.service.js';
 
 describe('Auth0Service', () => {
 	let service: Auth0Service;

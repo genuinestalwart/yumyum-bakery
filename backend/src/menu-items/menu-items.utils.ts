@@ -1,9 +1,9 @@
-import { Prisma } from 'prisma/generated/client';
-import { ProtectedMenuItemResponseDto } from './dto/protected-menu-item-response.dto';
-import { PublicMenuItemResponseDto } from './dto/public-menu-item.response.dto';
-import { CreateMenuItemDto } from './dto/create-menu-item.dto';
-import { FindManyMenuItemsDto } from './dto/find-many-menu-items.dto';
-import { toConditionalValue } from 'src/common/utils/conditional.util';
+import { Prisma } from 'prisma/generated/client.js';
+import { ProtectedMenuItemResponseDto } from './dto/protected-menu-item-response.dto.js';
+import { PublicMenuItemResponseDto } from './dto/public-menu-item.response.dto.js';
+import { CreateMenuItemDto } from './dto/create-menu-item.dto.js';
+import { FindManyMenuItemsDto } from './dto/find-many-menu-items.dto.js';
+import { toConditionalValue } from 'src/common/utils/conditional.util.js';
 
 export const include = {
 	menuCategories: { select: { id: true, name: true } },

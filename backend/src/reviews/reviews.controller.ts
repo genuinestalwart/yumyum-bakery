@@ -9,23 +9,23 @@ import {
 	Query,
 	ParseUUIDPipe,
 } from '@nestjs/common';
-import { ReviewsService } from './reviews.service';
-import { CreateReviewDto } from './dto/create-review.dto';
-import { UpdateReviewDto } from './dto/update-review.dto';
-import { RequireRoles } from 'src/common/decorators/require-roles.decorator';
-import { type RequestedBy, ROLES } from 'src/common/types/roles.types';
-import { Requester } from 'src/common/decorators/requester.decorator';
-import { FindPublicManyReviewsDto } from './dto/find-public-many-reviews.dto';
+import { ReviewsService } from './reviews.service.js';
+import { CreateReviewDto } from './dto/create-review.dto.js';
+import { UpdateReviewDto } from './dto/update-review.dto.js';
+import { RequireRoles } from 'src/common/decorators/require-roles.decorator.js';
+import { type RequestedBy, ROLES } from 'src/common/types/roles.types.js';
+import { Requester } from 'src/common/decorators/requester.decorator.js';
+import { FindPublicManyReviewsDto } from './dto/find-public-many-reviews.dto.js';
 import {
 	ApiDeleteResource,
 	ApiGlobalErrors,
 	ApiNotFoundAndOk,
 	ApiPurgeResource,
 	ApiUpdateResource,
-} from 'src/common/decorators/swagger.decorators';
+} from 'src/common/decorators/swagger.decorators.js';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ReviewResponseDto } from './dto/review-response.dto';
-import { ApiCreateReviewResource } from './reviews.decorators';
+import { ReviewResponseDto } from './dto/review-response.dto.js';
+import { ApiCreateReviewResource } from './reviews.decorators.js';
 
 @ApiGlobalErrors()
 @ApiTags('Reviews')

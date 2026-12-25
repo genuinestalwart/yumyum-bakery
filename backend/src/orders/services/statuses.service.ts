@@ -4,19 +4,23 @@ import {
 	ForbiddenException,
 	Injectable,
 } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { OrderStatus, OrderType, PaymentStatus } from 'prisma/generated/enums';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import {
+	OrderStatus,
+	OrderType,
+	PaymentStatus,
+} from 'prisma/generated/enums.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
 import {
 	validateOrderStatus,
 	firstAndLastStatuses,
 	generateVerificationCode,
 	include,
 	serializeOrder,
-} from '../orders.utils';
-import { createLogger } from 'src/common/utils/logger.util';
-import { OrderResponseDto } from '../dto/order-response.dto';
-import { MenuItemsService } from 'src/menu-items/menu-items.service';
+} from '../orders.utils.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
+import { OrderResponseDto } from '../dto/order-response.dto.js';
+import { MenuItemsService } from 'src/menu-items/menu-items.service.js';
 
 @Injectable()
 export class StatusesService {

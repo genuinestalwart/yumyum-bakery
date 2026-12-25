@@ -1,6 +1,6 @@
-import { ApiCreateResource } from 'src/common/decorators/swagger.decorators';
-import { ReviewResponseDto } from './dto/review-response.dto';
-import { ROLES } from 'src/common/types/roles.types';
+import { ApiCreateResource } from 'src/common/decorators/swagger.decorators.js';
+import { ReviewResponseDto } from './dto/review-response.dto.js';
+import { ROLES } from 'src/common/types/roles.types.js';
 
 export const ApiCreateReviewResource = () =>
 	ApiCreateResource({

@@ -1,4 +1,4 @@
-import { OrderStatus } from 'prisma/generated/enums';
+import { OrderStatus } from 'prisma/generated/enums.js';
 const { ACCEPTED, CANCELLED, FAILED, REJECTED } = OrderStatus;
 
 export const QUERY_STATUSES = {

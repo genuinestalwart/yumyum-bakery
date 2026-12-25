@@ -3,15 +3,15 @@ import {
 	ConflictException,
 	Injectable,
 } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { createLogger } from 'src/common/utils/logger.util';
-import { StripeService } from 'src/stripe/stripe.service';
-import { include, serializeOrder } from '../orders.utils';
-import { PaymentMethod, PaymentStatus } from 'prisma/generated/enums';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { ENV } from 'src/config/env';
-import { OrderResponseDto } from '../dto/order-response.dto';
-import { ResendService } from 'src/resend/resend.service';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
+import { StripeService } from 'src/stripe/stripe.service.js';
+import { include, serializeOrder } from '../orders.utils.js';
+import { PaymentMethod, PaymentStatus } from 'prisma/generated/enums.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
+import { ENV } from 'src/config/env.js';
+import { OrderResponseDto } from '../dto/order-response.dto.js';
+import { ResendService } from 'src/resend/resend.service.js';
 
 @Injectable()
 export class PaymentService {

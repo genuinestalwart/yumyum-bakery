@@ -1,10 +1,10 @@
 import { Management as Auth0 } from 'auth0';
-import { ROLE_PREFIX, type Role } from 'src/common/types/roles.types';
+import { ROLE_PREFIX, type Role } from 'src/common/types/roles.types.js';
 import {
 	ProtectedUserIdentityDto,
 	ProtectedUserResponseDto,
-} from './dto/protected-user-response.dto';
-import { PublicUserResponseDto } from './dto/public-user-response.dto';
+} from './dto/protected-user-response.dto.js';
+import { PublicUserResponseDto } from './dto/public-user-response.dto.js';
 
 const extractRoleFromAppMetadata = (user: Auth0.UserResponseSchema): Role => {
 	const roleInAppMetadata = (user.app_metadata?.role || '') as string;

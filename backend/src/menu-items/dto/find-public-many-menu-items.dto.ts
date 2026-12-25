@@ -9,14 +9,14 @@ import {
 	Max,
 	Min,
 } from 'class-validator';
-import { ToTrimmedUpperCase } from 'src/common/decorators/transform.decorators';
-import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types';
-import { SORT_BY, type SortBy } from '../menu-items.types';
-import { FindManyMenuItemsDto } from './find-many-menu-items.dto';
+import { ToTrimmedUpperCase } from 'src/common/decorators/transform.decorators.js';
+import { SORT_ORDER, type SortOrder } from 'src/common/types/sorting.types.js';
+import { SORT_BY, type SortBy } from '../menu-items.types.js';
+import { FindManyMenuItemsDto } from './find-many-menu-items.dto.js';
 import {
 	REGEX_MAX_PRICE,
 	REGEX_MIN_PRICE,
-} from 'src/common/constants/regex.constants';
+} from 'src/common/constants/regex.constants.js';
 
 export class FindPublicManyMenuItemsDto extends FindManyMenuItemsDto {
 	@Type(() => Number)

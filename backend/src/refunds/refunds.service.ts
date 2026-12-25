@@ -4,24 +4,24 @@ import {
 	ForbiddenException,
 	Injectable,
 } from '@nestjs/common';
-import { CreateRefundDto } from './dto/create-refund.dto';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { StripeService } from 'src/stripe/stripe.service';
+import { CreateRefundDto } from './dto/create-refund.dto.js';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { StripeService } from 'src/stripe/stripe.service.js';
 import {
 	PaymentMethod,
 	PaymentStatus,
 	RefundStatus,
-} from 'prisma/generated/enums';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { Prisma } from 'prisma/generated/client';
-import { serializeRefund } from './refunds.utils';
-import { FindProtectedManyRefundsDto } from './dto/find-protected-many-refunds.dto';
-import { SORT_BY } from './refunds.types';
-import { getSortOrder } from 'src/common/utils/sort-order.util';
-import { RefundResponseDto } from './dto/refund-response.dto';
-import { UpdateRefundStatusDto } from './dto/update-refund-status.dto';
-import { createLogger } from 'src/common/utils/logger.util';
-import { ResendService } from 'src/resend/resend.service';
+} from 'prisma/generated/enums.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
+import { Prisma } from 'prisma/generated/client.js';
+import { serializeRefund } from './refunds.utils.js';
+import { FindProtectedManyRefundsDto } from './dto/find-protected-many-refunds.dto.js';
+import { SORT_BY } from './refunds.types.js';
+import { getSortOrder } from 'src/common/utils/sort-order.util.js';
+import { RefundResponseDto } from './dto/refund-response.dto.js';
+import { UpdateRefundStatusDto } from './dto/update-refund-status.dto.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
+import { ResendService } from 'src/resend/resend.service.js';
 
 @Injectable()
 export class RefundsService {

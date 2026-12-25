@@ -1,6 +1,6 @@
-import { ApiCreateAndConflict } from 'src/common/decorators/swagger.decorators';
-import { MenuCategoryResponseDto } from './dto/menu-category-response.dto';
-import { ROLES } from 'src/common/types/roles.types';
+import { ApiCreateAndConflict } from 'src/common/decorators/swagger.decorators.js';
+import { MenuCategoryResponseDto } from './dto/menu-category-response.dto.js';
+import { ROLES } from 'src/common/types/roles.types.js';
 
 export const ApiCreateMenuCategoryResource = () =>
 	ApiCreateAndConflict({

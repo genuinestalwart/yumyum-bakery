@@ -1,17 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { OrderType, ScheduleDay, ScheduleSlot } from 'prisma/generated/enums';
-import { createLogger } from 'src/common/utils/logger.util';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import {
+	OrderType,
+	ScheduleDay,
+	ScheduleSlot,
+} from 'prisma/generated/enums.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
 import {
 	cronOptions,
 	dateTimeOptions,
 	include,
 	serializeSubscription,
-} from '../subscriptions.utils';
-import { OrdersService } from 'src/orders/services/orders.service';
-import { OrderedItemDto } from 'src/orders/dto/create-order.dto';
+} from '../subscriptions.utils.js';
+import { OrdersService } from 'src/orders/services/orders.service.js';
+import { OrderedItemDto } from 'src/orders/dto/create-order.dto.js';
 import { Cron } from '@nestjs/schedule';
-import { LocationDto } from 'src/common/dto/location.dto';
+import { LocationDto } from 'src/common/dto/location.dto.js';
 
 @Injectable()
 export class ScheduleService {

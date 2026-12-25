@@ -5,9 +5,9 @@ import {
 	ApiOkResponse,
 	ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
-import { ApiNotFoundAndOk } from 'src/common/decorators/swagger.decorators';
-import { OrderResponseDto } from './dto/order-response.dto';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
+import { ApiNotFoundAndOk } from 'src/common/decorators/swagger.decorators.js';
+import { OrderResponseDto } from './dto/order-response.dto.js';
 
 export const ApiCreateOrderResource = () => {
 	return applyDecorators(

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { InternalController } from './internal.controller';
-import { MenuItemsModule } from 'src/menu-items/menu-items.module';
-import { UsersModule } from 'src/users/users.module';
+import { InternalController } from './internal.controller.js';
+import { MenuItemsModule } from 'src/menu-items/menu-items.module.js';
+import { UsersModule } from 'src/users/users.module.js';
 
 @Module({
 	controllers: [InternalController],

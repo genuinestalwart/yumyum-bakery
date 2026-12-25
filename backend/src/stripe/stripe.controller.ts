@@ -1,10 +1,10 @@
 import { Controller, Post, Headers, RawBody } from '@nestjs/common';
-import { StripeService } from './stripe.service';
+import { StripeService } from './stripe.service.js';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
 	ApiGlobalErrors,
 	ApiPostActionResource,
-} from 'src/common/decorators/swagger.decorators';
+} from 'src/common/decorators/swagger.decorators.js';
 
 @ApiGlobalErrors()
 @ApiTags('Stripe')

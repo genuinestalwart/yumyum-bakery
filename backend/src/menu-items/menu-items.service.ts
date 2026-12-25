@@ -3,21 +3,21 @@ import {
 	ConflictException,
 	Injectable,
 } from '@nestjs/common';
-import { CreateMenuItemDto } from './dto/create-menu-item.dto';
-import { UpdateMenuItemDto } from './dto/update-menu-item.dto';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { Prisma } from 'prisma/generated/client';
-import { ERROR_MESSAGES } from 'src/common/constants/errors.constants';
+import { CreateMenuItemDto } from './dto/create-menu-item.dto.js';
+import { UpdateMenuItemDto } from './dto/update-menu-item.dto.js';
+import { PrismaService } from 'src/prisma/prisma.service.js';
+import { Prisma } from 'prisma/generated/client.js';
+import { ERROR_MESSAGES } from 'src/common/constants/errors.constants.js';
 import {
 	AdjustMenuItemStockDto,
 	UpdateMenuItemStockDto,
-} from './dto/update-menu-item-stock.dto';
-import { ProtectedMenuItemResponseDto } from './dto/protected-menu-item-response.dto';
-import { PublicMenuItemResponseDto } from './dto/public-menu-item.response.dto';
-import { FindProtectedManyMenuItemsDto } from './dto/find-protected-many-menu-items.dto';
-import { FindPublicManyMenuItemsDto } from './dto/find-public-many-menu-items.dto';
-import { SORT_BY } from './menu-items.types';
-import { createLogger } from 'src/common/utils/logger.util';
+} from './dto/update-menu-item-stock.dto.js';
+import { ProtectedMenuItemResponseDto } from './dto/protected-menu-item-response.dto.js';
+import { PublicMenuItemResponseDto } from './dto/public-menu-item.response.dto.js';
+import { FindProtectedManyMenuItemsDto } from './dto/find-protected-many-menu-items.dto.js';
+import { FindPublicManyMenuItemsDto } from './dto/find-public-many-menu-items.dto.js';
+import { SORT_BY } from './menu-items.types.js';
+import { createLogger } from 'src/common/utils/logger.util.js';
 import {
 	getMenuItemsWhere,
 	include,
@@ -25,10 +25,10 @@ import {
 	sanitizeMenuItem,
 	serializeProtectedMenuItem,
 	serializePublicMenuItem,
-} from './menu-items.utils';
-import { toConditionalValue } from 'src/common/utils/conditional.util';
-import { getSortOrder } from 'src/common/utils/sort-order.util';
-import { ApplyDiscountDto } from './dto/apply-discount.dto';
+} from './menu-items.utils.js';
+import { toConditionalValue } from 'src/common/utils/conditional.util.js';
+import { getSortOrder } from 'src/common/utils/sort-order.util.js';
+import { ApplyDiscountDto } from './dto/apply-discount.dto.js';
 
 @Injectable()
 export class MenuItemsService {
